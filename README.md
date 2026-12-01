@@ -83,7 +83,7 @@ NEXT_DIST_DIR=.next-check npm run build   # build beside a running dev server
   open (`EVENT.date.starts`; it would say "target date" if
   `EVENT.date.confirmed` were false). The countdown is worked out in the browser, so the
   static page never holds a stale number; seconds stop under reduced motion.
-- **The sponsor wall** (`components/sponsors.tsx`) shows the venue sponsor, then Hack Club as fiscal sponsor (`FISCAL_SPONSOR`, linking the public HCB ledger and donations),
+- **The sponsor wall** (`components/sponsors.tsx`) shows the venue sponsor, then Hack Club as fiscal sponsor (`FISCAL_SPONSOR`, with a link to donate),
   then one row per cash tier with its open places drawn dashed (`slots` in
   `PACKAGES`, each an email about that tier), then the in-kind partners. A
   partner with a `tier` fills the first open place in that row.
