@@ -118,11 +118,7 @@ export function SiteFooter({ closing = false, home = false }: { closing?: boolea
             © 2026 Beacon Hacks
             <span aria-hidden="true" className="max-lg:hidden"> · </span>
             <span className="mt-1.5 block lg:mt-0 lg:inline">
-              Fiscally sponsored by{" "}
-              <a href={EVENT.hcb.page} target="_blank" rel="noopener noreferrer" className="link">
-                HCB
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              Fiscally sponsored by HCB
               <span aria-hidden="true"> · </span>
               <a href={EVENT.hcb.donate} target="_blank" rel="noopener noreferrer" className="link">
                 Donate

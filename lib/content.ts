@@ -102,15 +102,15 @@ export const VENUE_SPONSOR: VenueSponsor | null = {
 
 /**
  * The fiscal sponsor, shown under the venue sponsor: Hack Club, a 501(c)(3)
- * nonprofit, holds Beacon's money through HCB. The card links the public
- * ledger and the donation page (EVENT.hcb). Logo: Hack Club's flag from
+ * nonprofit, holds Beacon's money through HCB. The card links Hack Club
+ * and the donation page (EVENT.hcb.donate). Logo: Hack Club's flag from
  * assets.hackclub.com (flag-standalone.svg).
  */
 export const FISCAL_SPONSOR = {
   name: "Hack Club",
   website: "https://hackclub.com",
   logo: { src: "/sponsors/hack-club.svg", width: 526, height: 184 } satisfies Logo,
-  line: "A 501(c)(3) nonprofit. Beacon Hacks runs on HCB, so every transaction is public.",
+  line: "A 501(c)(3) nonprofit. Beacon Hacks is fiscally sponsored by HCB.",
 };
 
 /**

@@ -98,11 +98,10 @@ export const EVENT = {
     discord: "https://discord.gg/WUV8FtUkmB",
   },
 
-  /** The fiscal sponsor: HCB, run by Hack Club, holds the money, shows
-      every transaction on `page` and takes donations at `donate`. The
-      footer links both; the header and the hero link `donate`. */
+  /** The fiscal sponsor: HCB, run by Hack Club, holds the money and
+      takes donations at `donate`. The header, the hero, the fiscal
+      sponsor card and the footer link `donate`. */
   hcb: {
-    page: "https://hcb.hackclub.com/beacon-hacks",
     donate: "https://hcb.hackclub.com/donations/start/beacon-hacks",
   },
 

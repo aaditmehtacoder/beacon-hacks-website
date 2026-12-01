@@ -79,11 +79,7 @@ export function Sponsors() {
             </a>
             <div className="flex flex-col gap-2 text-[0.9375rem] text-ink-3 sm:items-end sm:text-right">
               <p className="max-w-md">{FISCAL_SPONSOR.line}</p>
-              <p className="flex gap-5">
-                <a href={EVENT.hcb.page} target="_blank" rel="noopener noreferrer" className="link text-ink">
-                  See our finances
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
+              <p>
                 <a href={EVENT.hcb.donate} target="_blank" rel="noopener noreferrer" className="link text-ink">
                   Donate
                   <span className="sr-only"> (opens in a new tab)</span>
