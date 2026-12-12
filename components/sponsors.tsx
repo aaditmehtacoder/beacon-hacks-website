@@ -10,7 +10,8 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 /* Wider tiers get fewer, larger places. */
 const GRID: Record<Package["id"], string> = {
   presenting: "grid-cols-1",
-  partner: "grid-cols-3",
+  /* One column on a phone, so a wide lockup keeps its size. */
+  partner: "grid-cols-1 sm:grid-cols-3",
   community: "grid-cols-2 sm:grid-cols-4",
   supporter: "grid-cols-3 sm:grid-cols-6",
 };

@@ -174,6 +174,11 @@ export const FISCAL_SPONSOR = {
  *  - PCBWay: in kind, at the user's word (Nov 14, 2026); what they give
  *    is not recorded here. Logo is the wordmark from the header sprite on
  *    pcbway.com (they publish no larger file), at its native 141 x 39.
+ *  - Typesense: Partner tier, $1,000 plus HCB fees (paid; the user's word,
+ *    Dec 12, 2026). Logo is the black lockup from typesense.org
+ *    (typesense-logo.svg), the same file as assets/typesense_logo.svg in
+ *    the typesense/typesense repository, unaltered. The light cards take
+ *    the black file; the lime file is for dark grounds.
  *  - In-kind cards show the logo only, no caption (user, Nov 14, 2026).
  *  - Cap (cap.so) is free to use but gave no sponsorship, so it is not
  *    listed.
@@ -320,6 +325,17 @@ export const PARTNERS: Partner[] = [
     logoScale: 1.15,
     role: "Supporter",
     tier: "supporter",
+  },
+  {
+    id: "typesense",
+    name: "Typesense",
+    website: "https://typesense.org",
+    logo: { src: "/sponsors/typesense.svg", width: 275, height: 56 },
+    /* The cursor and the spark sit inside the box, so the wordmark
+       itself is a little short of the area the other lockups fill. */
+    logoScale: 1.15,
+    role: "Partner",
+    tier: "partner",
   },
 ];
 
