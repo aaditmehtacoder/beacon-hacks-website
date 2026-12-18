@@ -179,6 +179,12 @@ export const FISCAL_SPONSOR = {
  *    (typesense-logo.svg), the same file as assets/typesense_logo.svg in
  *    the typesense/typesense repository, unaltered. The light cards take
  *    the black file; the lime file is for dark grounds.
+ *  - LaunchX: Community tier, $500 (the user's word, Dec 18, 2026).
+ *    LaunchX publishes only a stacked lockup, which is too small to read
+ *    in a Community place, so this one sets their own vectors side by
+ *    side: the rocket from the header of launchx.com (Nav Logo V1.svg)
+ *    and the "launch X" wordmark from the lockup in their footer (New
+ *    Logo X V2.svg), in their colours.
  *  - In-kind cards show the logo only, no caption (user, Nov 14, 2026).
  *  - Cap (cap.so) is free to use but gave no sponsorship, so it is not
  *    listed.
@@ -306,6 +312,16 @@ export const PARTNERS: Partner[] = [
     website: "https://www.non-trivial.org",
     logo: { src: "/sponsors/non-trivial.png", width: 1828, height: 296 },
     logoScale: 1.1,
+    role: "Community sponsor",
+    tier: "community",
+  },
+  {
+    id: "launchx",
+    name: "LaunchX",
+    website: "https://www.launchx.com",
+    logo: { src: "/sponsors/launchx.svg", width: 195.64, height: 50.01 },
+    /* A light wordmark beside Non-Trivial's bold capitals. */
+    logoScale: 1.2,
     role: "Community sponsor",
     tier: "community",
   },
