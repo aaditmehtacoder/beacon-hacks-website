@@ -1,200 +1,138 @@
 import type { ReactNode } from "react";
 import { FISCAL_SPONSOR, PACKAGES, PARTNERS, VENUE_SPONSOR, type Package, type Partner } from "@/lib/content";
 import { EVENT, mailto } from "@/lib/event";
-import { AnchorButton, Arrow } from "./ui/button";
-import { Section } from "./ui/section";
+import { Slab } from "./beacon/slab";
 import { PartnerLogo } from "./ui/partner-logo";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/* Wider tiers get fewer, larger places. */
-const GRID: Record<Package["id"], string> = {
-  presenting: "grid-cols-1",
-  /* One column on a phone, so a wide lockup keeps its size. */
-  partner: "grid-cols-1 sm:grid-cols-3",
-  community: "grid-cols-2 sm:grid-cols-4",
-  supporter: "grid-cols-3 sm:grid-cols-6",
-};
-const HEIGHT: Record<Package["id"], string> = {
-  presenting: "h-28",
-  partner: "h-24",
-  community: "h-20",
-  supporter: "h-20",
+/* A higher tier gets a taller row and a larger logo. */
+const SIZE: Record<Package["id"], { cell: string; area: number }> = {
+  presenting: { cell: "sm:min-h-72 basis-full", area: 30000 },
+  partner: { cell: "min-h-52 sm:min-h-64 basis-full sm:basis-[45%]", area: 19000 },
+  community: { cell: "min-h-40 sm:min-h-52 basis-[40%] lg:basis-[28%]", area: 10500 },
+  supporter: { cell: "min-h-36 sm:min-h-44 basis-[40%] lg:basis-[20%]", area: 7200 },
 };
 
 /**
- * The sponsor wall: the venue, the fiscal sponsor, then one row per cash tier from the top,
- * with open places drawn dashed (each one an email about that tier), then
- * the in-kind partners. A cash sponsor's logo fills the first open place of
- * its tier. No tier is exclusive, so the places are an invitation, not a cap.
+ * One wall of logos, ruled like the plates of a building: the hall and the
+ * fiscal sponsor, a row for each cash tier from the top, then everyone who
+ * gives in kind. The last place in each cash tier is lit, and says what the
+ * tier costs and what comes with it. No tier is exclusive.
  */
 export function Sponsors() {
-  const tiers = [...PACKAGES].reverse();
-
   return (
-    <Section
-      id="sponsors"
-      tone="band"
-      title="Sponsors"
-      lede="Free for every student, because companies back it. Open places are dashed, and no tier is exclusive."
-      aside={
-        <AnchorButton
-          href={mailto("Sponsoring Beacon Hacks", undefined, EVENT.email.sponsors)}
-          variant="ink"
-          size="lg"
-          className="group"
-        >
-          Email the team
-          <Arrow />
-        </AnchorButton>
-      }
-    >
-      <div className="flex flex-col gap-12">
-        {VENUE_SPONSOR ? (
-          <Tier label="Venue sponsor">
-            <a
-              href={VENUE_SPONSOR.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col gap-5 rounded-3xl border border-line bg-card px-8 py-9 transition-[border-color,box-shadow] duration-300 hover:border-line-2 hover:shadow-[0_24px_50px_-34px_rgb(15_24_40/0.4)] sm:flex-row sm:items-center sm:justify-between sm:px-10"
-            >
-              <PartnerLogo logo={VENUE_SPONSOR.logo} area={20000} />
-              <span className="text-[0.9375rem] text-ink-3">
-                {VENUE_SPONSOR.status === "pending" ? "Being finalized" : VENUE_SPONSOR.address}
-              </span>
-              <span className="sr-only">{VENUE_SPONSOR.name} (opens in a new tab)</span>
-            </a>
-          </Tier>
-        ) : null}
+    <section id="sponsors" aria-labelledby="sponsors-title" className="bg-white text-black [&_:focus-visible]:outline-black">
+      <div className="wrap pt-24 pb-14 sm:pt-36 sm:pb-20">
+        <h2 id="sponsors-title">
+          <span className="sr-only">Sponsors</span>
+          <Slab rows={["SPONSORS"]} width={820} letter={128} className="max-sm:hidden" />
+          <Slab rows={["SPONSORS"]} width={400} letter={118} className="sm:hidden" />
+        </h2>
+        <p className="mt-10 max-w-[44rem] text-[1.375rem] leading-[1.25] font-medium sm:mt-14 sm:text-[1.75rem]">
+          Beacon Hacks costs nothing to attend because these companies and groups cover the day. To join them,{" "}
+          <a href={mailto("Sponsoring Beacon Hacks", undefined, EVENT.email.sponsors)} className="underline decoration-1 underline-offset-4 hover:decoration-[3px]">
+            email us
+          </a>
+          .
+        </p>
+      </div>
 
-        <Tier label="Fiscal sponsor">
-          <div className="flex flex-col gap-6 rounded-3xl border border-line bg-card px-8 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:px-10">
-            <a
-              href={FISCAL_SPONSOR.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex shrink-0 items-center transition-transform duration-300 ease-out-quart hover:scale-[1.03]"
-            >
-              <PartnerLogo logo={FISCAL_SPONSOR.logo} area={11000} />
-              <span className="sr-only">{FISCAL_SPONSOR.name} (opens in a new tab)</span>
-            </a>
-            <div className="flex flex-col gap-2 text-[0.9375rem] text-ink-3 sm:items-end sm:text-right">
-              <p className="max-w-md">{FISCAL_SPONSOR.line}</p>
-              <p>
-                <a href={EVENT.hcb.donate} target="_blank" rel="noopener noreferrer" className="link text-ink">
-                  Donate
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </p>
-            </div>
-          </div>
-        </Tier>
+      <div className="overflow-hidden border-b-2 border-black">
+        <Row>
+          {VENUE_SPONSOR ? (
+            <Plate href={VENUE_SPONSOR.website} name={VENUE_SPONSOR.name} label="Venue" className="min-h-60 basis-full lg:min-h-72 lg:basis-[55%]">
+              <PartnerLogo logo={VENUE_SPONSOR.logo} area={27000} />
+              <p className="mt-5 text-lg font-medium">{VENUE_SPONSOR.status === "pending" ? "Being finalized" : VENUE_SPONSOR.address}</p>
+            </Plate>
+          ) : null}
+          <Plate href={FISCAL_SPONSOR.website} name={FISCAL_SPONSOR.name} label="Fiscal sponsor" className="min-h-60 basis-full lg:min-h-72 lg:basis-[35%]">
+            <PartnerLogo logo={FISCAL_SPONSOR.logo} area={15000} />
+            <p className="mt-5 max-w-[24rem] text-center text-lg leading-snug font-medium">{FISCAL_SPONSOR.line}</p>
+          </Plate>
+        </Row>
 
-        {tiers.map((pkg) => {
-          const sponsors = PARTNERS.filter((p) => p.tier === pkg.id);
-          const places = Math.max(pkg.slots, sponsors.length);
-          return (
-            <Tier key={pkg.id} label={pkg.name} price={usd(pkg.priceUsd)} note={pkg.benefits.join(" · ")}>
-              <ul className={`grid gap-3 ${GRID[pkg.id]}`}>
-                {Array.from({ length: places }, (_, i) =>
-                  sponsors[i] ? (
-                    <li key={sponsors[i].id}>
-                      <LogoCard partner={sponsors[i]} className={HEIGHT[pkg.id]} />
-                    </li>
-                  ) : (
-                    <li key={`open-${i}`}>
-                      <OpenPlace pkg={pkg} first={i === sponsors.length} className={HEIGHT[pkg.id]} />
-                    </li>
-                  ),
-                )}
-              </ul>
-            </Tier>
-          );
-        })}
-
-        <Tier label="In kind" note="Products, credits and services that make the day possible">
-          {/* Two, three, then six to a row, in line with the Supporter places
-              above; a short last row sits centred. */}
-          <ul className="flex flex-wrap justify-center gap-3">
-            {PARTNERS.filter((p) => !p.tier).map((partner) => (
-              <li
-                key={partner.id}
-                className="basis-[calc((100%-0.75rem)/2)] sm:basis-[calc((100%-1.5rem)/3)] xl:basis-[calc((100%-3.75rem)/6)]"
-              >
-                <LogoCard partner={partner} className="h-24 sm:h-28" />
-              </li>
+        {[...PACKAGES].reverse().map((pkg) => (
+          <Row key={pkg.id}>
+            {PARTNERS.filter((p) => p.tier === pkg.id).map((partner, i) => (
+              <Logo key={partner.id} partner={partner} area={SIZE[pkg.id].area} label={i === 0 ? pkg.name : undefined} className={SIZE[pkg.id].cell} />
             ))}
-          </ul>
-        </Tier>
+            <Open pkg={pkg} className={SIZE[pkg.id].cell} />
+          </Row>
+        ))}
+
+        <Row>
+          {PARTNERS.filter((p) => !p.tier).map((partner, i) => (
+            <Logo key={partner.id} partner={partner} area={5600} label={i === 0 ? "In kind" : undefined} className="min-h-32 basis-[40%] sm:min-h-40 sm:basis-[28%] lg:basis-[14%]" />
+          ))}
+        </Row>
       </div>
-
-    </Section>
+    </section>
   );
 }
 
-function Tier({ label, price, note, children }: { label: string; price?: string; note?: string; children: ReactNode }) {
+/* Rules are the plates' own edges, pulled over each other so that none
+   doubles up however the row wraps. */
+function Row({ children }: { children: ReactNode }) {
+  return <ul className="-mr-0.5 -mb-0.5 flex flex-wrap border-t-2 border-black">{children}</ul>;
+}
+const PLATE = "relative flex h-full flex-col items-center justify-center px-5 py-12 sm:px-8";
+const CELL = "grow border-r-2 border-b-2 border-black";
+
+function Plate({ href, name, label, className, children }: { href: string; name: string; label?: string; className: string; children: ReactNode }) {
   return (
-    <div>
-      <div className="mb-4 flex flex-col gap-1 lg:flex-row lg:items-baseline lg:justify-between lg:gap-10">
-        <h3 className="text-[1rem] font-semibold">
-          {label}
-          {price ? <span className="font-normal text-ink-3"> · {price}</span> : null}
-        </h3>
-        {note ? <p className="text-[0.875rem] leading-snug text-ink-3 lg:text-right">{note}</p> : null}
-      </div>
-      {children}
-    </div>
+    <li className={`${CELL} flex flex-col ${className}`}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${PLATE} grow outline-0 outline-black transition-[outline-width] duration-100 hover:outline-[6px] hover:-outline-offset-[6px]`}
+      >
+        {label ? <span className="absolute top-3.5 left-5 text-lg sm:left-6 font-semibold">{label}</span> : null}
+        {children}
+        <span className="sr-only">{name} (opens in a new tab)</span>
+      </a>
+    </li>
   );
 }
 
-function LogoCard({ partner, className, caption = false }: { partner: Partner; className: string; caption?: boolean }) {
+function Logo({ partner, area, label, className }: { partner: Partner; area: number; label?: string; className: string }) {
   return (
-    <a
-      href={partner.website}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`group flex flex-col items-center justify-center gap-4 rounded-2xl border border-line bg-card px-4 transition-[border-color,box-shadow] duration-300 sm:px-6 hover:border-line-2 hover:shadow-[0_20px_40px_-30px_rgb(15_24_40/0.4)] ${className}`}
-    >
-      <span className="flex h-10 items-center transition-transform duration-300 ease-out-quart group-hover:scale-[1.03]">
-        {partner.logo ? (
-          <PartnerLogo logo={partner.logo} scale={partner.logoScale} area={4400} />
-        ) : (
-          <span aria-hidden className="text-balance text-center text-[1.125rem] leading-[1.1] font-bold font-stretch-[112.5%] tracking-[-0.01em] text-ink">
-            {partner.name}
-          </span>
-        )}
-      </span>
-      {caption ? <span className="text-[0.875rem] text-ink-3">{partner.role}</span> : null}
-      <span className="sr-only">{partner.name} (opens in a new tab)</span>
-    </a>
+    <Plate href={partner.website} name={partner.name} label={label} className={className}>
+      {partner.logo ? (
+        <PartnerLogo logo={partner.logo} scale={partner.logoScale} area={area} />
+      ) : (
+        <span aria-hidden="true" className="text-center text-2xl leading-none font-semibold">
+          {partner.name}
+        </span>
+      )}
+    </Plate>
   );
 }
 
-/* An open place. Only the first in a row is a tab stop and is read out;
-   the rest are the same link again, for the pointer. */
-function OpenPlace({ pkg, first, className }: { pkg: Package; first: boolean; className: string }) {
+/** The place still open in a tier: an email about it, already started. */
+function Open({ pkg, className }: { pkg: Package; className: string }) {
   const subject = `Beacon Hacks sponsorship: ${pkg.name} (${usd(pkg.priceUsd)})`;
   const body = `Hi Beacon Hacks team,\n\nWe are interested in the ${pkg.name} package (${usd(pkg.priceUsd)}).\n\nCompany:\nContact name:\n`;
   const big = pkg.id === "presenting" || pkg.id === "partner";
   return (
-    <a
-      href={mailto(subject, body, EVENT.email.sponsors)}
-      tabIndex={first ? undefined : -1}
-      aria-hidden={first ? undefined : true}
-      className={`group flex items-center justify-center rounded-2xl border border-dashed border-ink-3/35 text-ink-3 transition-[border-color,background-color,color] duration-200 hover:border-ink hover:bg-card hover:text-ink ${className}`}
-    >
-      {big ? (
-        <span className="text-[0.9375rem] font-semibold">
-          {pkg.id === "presenting" ? "Become the presenting partner" : "Sponsor us"}
+    <li className={`${CELL} flex flex-col ${className}`}>
+      <a
+        href={mailto(subject, body, EVENT.email.sponsors)}
+        className="flex grow flex-col justify-between gap-6 bg-lamp px-5 py-4 transition-colors duration-100 hover:bg-black hover:text-lamp sm:px-6 lg:py-5"
+      >
+        <span className={`leading-none font-semibold tracking-[-0.02em] ${big ? "text-[clamp(2rem,4vw,3.5rem)]" : "text-[1.625rem] sm:text-3xl"}`}>
+          {pkg.name}, {usd(pkg.priceUsd)}
         </span>
-      ) : (
-        <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true" fill="none">
-          <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      )}
-      {first ? (
-        <span className="sr-only">{big ? ` (${pkg.name} tier, ${usd(pkg.priceUsd)})` : `Sponsor at the ${pkg.name} tier, ${usd(pkg.priceUsd)}`}</span>
-      ) : null}
-    </a>
+        <span className={`leading-snug font-medium ${big ? "text-lg sm:text-xl" : "text-base sm:text-lg"}`}>
+          {pkg.benefits.map((benefit) => (
+            <span key={benefit} className="block">
+              {benefit}
+            </span>
+          ))}
+        </span>
+        <span className="sr-only">Email us about the {pkg.name} tier</span>
+      </a>
+    </li>
   );
 }

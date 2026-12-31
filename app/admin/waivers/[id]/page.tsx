@@ -44,7 +44,7 @@ export default async function WaiverDetail({ params }: PageProps<"/admin/waivers
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between print:mt-0">
             <div>
               <p className="kicker text-lamp-deep">{EVENT.name} participant waiver</p>
-              <h1 className="mt-3 text-[clamp(2rem,4vw,2.75rem)] leading-none font-extrabold font-stretch-125% tracking-[-0.035em]">
+              <h1 className="mt-3 text-[clamp(2rem,4vw,2.75rem)] leading-none font-bold tracking-[-0.035em]">
                 {waiver.firstName} {waiver.lastName}
               </h1>
               <p className="mt-2 text-[0.9375rem] text-ink-3">{waiver.checkedInAt ? "Checked in" : "Not checked in yet"}</p>

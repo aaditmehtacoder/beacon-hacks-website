@@ -30,7 +30,7 @@ export default async function WaiverPage({ searchParams }: PageProps<"/waiver">)
             <p className="kicker text-lamp-deep">
               {EVENT.name} · {EVENT.date.short}
             </p>
-            <h1 className="mt-4 text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-extrabold font-stretch-125% tracking-[-0.04em]">
+            <h1 className="mt-4 text-[clamp(2.5rem,6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.04em]">
               Participant waiver
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-ink-3">

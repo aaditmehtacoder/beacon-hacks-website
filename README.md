@@ -1,29 +1,27 @@
 # Beacon Hacks website
 
-Next.js 16 (App Router) + React 19 + Tailwind v4. A lighthouse at night: the
-hero and the closing are the night over the bay, with a lighthouse whose beam
-sweeps the sky; the content sits on fog-white sections with hairline rules.
-One accent, the lamp yellow. No component library, no 3D, no animation
-library.
+Next.js 16 (App Router) + React 19 + Tailwind v4. Black slabs standing in
+water with one lamp behind them. The name, the schedule, the tracks and the
+date are live 3D scenes, drawn by one shader in plain WebGL2: no 3D library,
+no component library, no animation library.
 
 ```
 app/                 routes, the font, metadata, generated share card and icons
   code-of-conduct/   the code of conduct
-  not-found.tsx      the 404: the night over the bay and the way home
+  not-found.tsx      the 404, on a wall of its own
   api/notify/        stores an updates signup
   llms.txt/          /llms.txt, the facts for AI assistants, built from lib/
 components/          one file per section, plus ui/ primitives and ui/icons.tsx
-  night-scene.tsx    the sky, the shore, the lighthouse and its beam
-  countdown.tsx      the hero's countdown to doors open (client)
-  hero.tsx, about.tsx, tracks.tsx, prizes.tsx, schedule.tsx, judges.tsx,
-  sponsors.tsx, faq.tsx, site-header.tsx, site-footer.tsx (with the closing)
+  beacon/            the scenes (below), the hero and About
+  schedule.tsx, tracks.tsx, prizes.tsx, judges.tsx, sponsors.tsx, faq.tsx,
+  closing.tsx, site-header.tsx, site-footer.tsx
   apply/             the Apply button, a link to the registration page on Luma
   notify/            the updates form at the end of the home page, and its hook
 lib/event.ts         every fact about the event that appears twice
 lib/content.ts       all page copy and data: schedule, venue sponsor,
                      partners, prizes, judges, packages, FAQ
 lib/store.ts         where updates signups live (Upstash Redis, or a local file)
-assets/og/           Mona Sans instances for the generated share card (OFL)
+assets/og/           the picture and font for the generated share card
 public/sponsors/     sponsor and partner logos
 public/photos/judges the headshots judges sent
 public/brand/        the mark (mark.svg, mark-512.png)
@@ -50,61 +48,43 @@ NEXT_DIST_DIR=.next-check npm run build   # build beside a running dev server
 
 ## Design
 
-- **Scene.** `components/night-scene.tsx` draws the sky (stars from a seeded
-  scatter, so every render matches), the hills across the bay, the water, the
-  headland, the keeper's house and the lighthouse, in a 1600 x 500 box pinned
-  to the bottom right and scaled to cover it: on a phone the lighthouse stays
-  in view and the hills run off to the left. The light is HTML positioned with
-  container query units on the same scale, so it animates on the compositor.
-- **Motion.** The beam sweeps between inland (over the title) and out to sea
-  every 16 seconds and flashes as it turns toward you (`sweep` and `flash` in
-  `app/globals.css`). Only transform and opacity animate. The hero copy rises
-  once on load. Under `prefers-reduced-motion` nothing moves and the beam
-  holds still, pointing inland.
-- **Colour.** Every colour is an OKLCH token at the top of `app/globals.css`:
-  `night` and `moon` for the dark grounds and their text, `fog` and `ink` for
-  the day, `lamp` for the light. Yellow is a fill with ink text on it, or
-  light on the night; it is never text on fog. Small accent text on fog uses
-  `lamp-deep` (5.3:1). All text tokens pass WCAG AA; the ratios are in the
-  comment at the top of the file.
-- **Type.** Mona Sans, one variable family through `next/font`, with its
-  width axis doing the hierarchy: headings expanded (125%) and heavy, labels
-  semi-expanded, running text at normal width.
-- **The schedule** is the day passing: a pale morning panel, a warm afternoon
-  and a night evening.
-- **The header** is a bar of night glass floating at the top of every page
-  (`glass` in `app/globals.css`): the page passes beneath it blurred, under a
-  sheen and a hairline of lamp light along its lower rim. Where a page opens
-  on the night (the home page and the 404, `overlay`), the sky runs up under
-  it and the glass starts out clearer; it smokes over once the page moves,
-  so its links keep 7:1 over the fog. Discord and Apply sit at its right;
-  on phones Discord moves into the menu, which drops down as the same glass.
-- **The hero** ends in a strip: the four facts, and the countdown to doors
-  open (`EVENT.date.starts`; it would say "target date" if
-  `EVENT.date.confirmed` were false). The countdown is worked out in the browser, so the
-  static page never holds a stale number; seconds stop under reduced motion.
-- **The sponsor wall** (`components/sponsors.tsx`) shows the venue sponsor, then Hack Club as fiscal sponsor (`FISCAL_SPONSOR`, with a link to donate),
-  then one row per cash tier with its open places drawn dashed (`slots` in
-  `PACKAGES`, each an email about that tier), then the in-kind partners. A
-  partner with a `tier` fills the first open place in that row.
-- **Prizes and perks** name only who gives: the sponsors' logos, for the
-  winners and for every builder. What each one gives stays off the site and
-  out of the code; participants get the details before the day.
+- **The letters** (`beacon/letters.ts`) are the site's own alphabet: solid
+  slabs with thin cuts. It has the letters the page uses, not all 26; a
+  missing one throws, so add it there. `beacon/slab.tsx` draws the same
+  shapes as SVG for the flat headings.
+- **The scenes** (`beacon/scene.ts`) trace light from a lamp through the cuts
+  into fog and onto water. `beacon/walls.ts` says what each wall reads and how
+  it is framed; `beacon/stage.tsx` puts one on the page. The lamp follows the
+  pointer. They are built one at a time after the page loads, only the part on
+  screen is drawn, and the resolution drops if a device cannot keep up.
+  Without WebGL2 the flat letters stand in (the hero uses
+  `public/beacon/*.jpg`). Under `prefers-reduced-motion` nothing moves.
+- **About** (`beacon/floor.tsx`) is the same alphabet from above, with the
+  shadows worked out from the pointer.
+- **The schedule** holds still on a wide screen while the hours go by; on a
+  phone the hour stays at the top and the list runs under it. The wall reads
+  the time and the lamp crosses from morning to night.
+- **The tracks** are three sealed slabs until the opening ceremony.
+- **Colour.** Tokens at the top of `app/globals.css`: black, lamp yellow, and
+  white for what has to be read as it is (logos, the waiver). Yellow is never
+  text on white; `lamp-deep` is.
+- **Type.** Barlow Semi Condensed through `next/font`.
+- **The sponsor wall** (`components/sponsors.tsx`) shows the venue and fiscal
+  sponsor, one row per cash tier, then the in-kind partners. The yellow place
+  in each tier is open: it has the price and what comes with it, and opens an
+  email. Logos are shown as the companies supply them.
+- **Prizes and perks** name only who gives. What each one gives stays off the
+  site and out of the code; participants get the details before the day.
 - **Apply** buttons all open the registration page on Luma (`EVENT.applications.url`), in a new tab. `/apply` redirects there.
-- **Donate** in the header, the hero and the footer goes to Beacon's HCB
+- **Donate** in the header and the footer goes to Beacon's HCB
   donation page (`EVENT.hcb.donate` in `lib/event.ts`).
-- **The schedule, prizes and judges** rise into view as you scroll, driven
-  by the scroll itself (`.reveal`, CSS `animation-timeline: view()`); without
-  support, under reduced motion, or in print, they simply sit in place.
 - **The role picker** in the updates form is `components/ui/select.tsx`, a
   listbox styled for the night, with full keyboard support.
 - **Icons** come from `components/ui/icons.tsx`: one line family on a 24
   unit grid, coloured by `currentColor`, always beside text that says the
   same thing.
 - **Utilities.** `wrap` (the content column), `night` (the dark ground; flips
-  focus rings to the lamp), `glass` (night glass for what floats over the
-  page; flips focus rings too), `heading` (section headings), `kicker` (a
-  small label, used sparingly), `link` (a lamp underline).
+  focus rings to the lamp), `heading`, `link` (a lamp underline).
 
 ## Search and AI assistants
 
@@ -130,7 +110,7 @@ unconfirmed thing says so in its own data and on the page.
 | Partners | In kind: CodeCrafters, YRI Fellowship, Art of Problem Solving, Browserbase, Tavus, .xyz, Scrimba, Rosebud AI, SunFounder, n8n, Simple Delights, OpenRubric, ElevenLabs, PCBWay. Partner: Typesense ($1,000). Community: Non-Trivial. Supporter: Origami Prep, Algoverse ($100, plus their discounts), San Carlos Elms ($250) (`PARTNERS`) | A written yes. |
 | Prizes and perks | Prizes from CodeCrafters, YRI Fellowship, Origami Prep, AoPS, Scrimba and Algoverse; perks from Browserbase, Tavus, .xyz, Rosebud AI, SunFounder and Algoverse. Who gives, never what (`PRIZES_AND_PERKS`) | A written yes; `status: "pending"` shows "Being finalized". |
 | Judges | Swosti Panda, Vasuki Uday Kiran Vudathala, Anna Zhang and Tiger Wang (Nessie, with their public YC bio and photo for now), Dan Shalev (Wilcox Business Experience, with a lockup made from their mark; role, photo and bio from his public LinkedIn) (`JUDGES`; cut to these five Nov 22, 2026) | Agreement in writing plus a bio and headshot; a judge without a photo shows initials. |
-| Tracks | Three, sealed: the page shows them as unlit until the opening ceremony. Their names and briefs are kept out of this public repo on purpose. | Add them to `components/tracks.tsx` at the ceremony. |
+| Tracks | Three, sealed: the page shows them closed until the opening ceremony. Their names and briefs are kept out of this public repo on purpose. | Add them to `components/tracks.tsx` at the ceremony. |
 | Food | Breakfast, pizza for lunch, dinner, dessert from Simple Delights (schedule notes and the FAQ) | Already free for every student; vendors are in the local `.plans/food.md`. |
 
 No prize-pool total is ever shown, and no sponsor's prize on its own either.
@@ -141,7 +121,7 @@ Four packages in `PACKAGES` (`lib/content.ts`): Supporter $250, Community
 $500, Partner $1,000, Presenting $2,500, each listing what is new at that
 level. Nothing promises attendee contact data, recruiting access, merchandise,
 judging seats or exclusivity. In kind is its own option and is not priced
-against a package. Every "Inquire" link opens an email to
+against a package. Every open place on the wall opens an email to
 `EVENT.email.sponsors` with the package in the subject; there is no payment
 flow.
 
@@ -149,15 +129,15 @@ flow.
 
 `EVENT.social.discord` in `lib/event.ts` holds the invite
 (`https://discord.gg/WUV8FtUkmB`, which does not expire). It puts Discord at
-the right of the header, at the end of the phone menu, in the FAQ, in the
-footer and as a floating button. An empty string hides every one of them.
+the right of the header, at the end of the phone menu, in the FAQ and in the
+footer. An empty string hides every one of them.
 
 ## Brand
 
 `public/brand/mark.svg` and `mark-512.png` are the mark (the lamp from above,
-yellow on the night); the favicon (`app/icon.svg`) and the Apple icon are the
-same drawing. The share card (`app/opengraph-image.tsx`) redraws the hero's
-night scene with the title in Mona Sans.
+yellow on black); the favicon (`app/icon.svg`) and the Apple icon are the
+same drawing. The share card (`app/opengraph-image.tsx`) uses a
+screenshot of the hero's wall.
 
 ## Registration and the updates list
 

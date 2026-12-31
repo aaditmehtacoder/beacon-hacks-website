@@ -146,7 +146,7 @@ export function WaiverDashboard({
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-[clamp(2.25rem,4.4vw,3.25rem)] leading-none font-extrabold font-stretch-125% tracking-[-0.035em]">
+          <h1 className="text-[clamp(2.25rem,4.4vw,3.25rem)] leading-none font-bold tracking-[-0.035em]">
             Waivers
           </h1>
           <p className="mt-3 text-[0.9375rem] text-ink-3">
@@ -329,7 +329,7 @@ function Stat({ label, value, note }: { label: string; value: number | string; n
   return (
     <div className="flex flex-col gap-1 bg-card px-5 py-4">
       <dt className="text-[0.8125rem] text-ink-3">{label}</dt>
-      <dd className="order-first text-[2rem] leading-none font-extrabold font-stretch-125% tracking-[-0.04em] tabular-nums">
+      <dd className="order-first text-[2rem] leading-none font-bold tracking-[-0.04em] tabular-nums">
         {value}
         {note ? <span className="ml-1.5 text-[0.8125rem] font-normal tracking-normal text-ink-3">{note}</span> : null}
       </dd>

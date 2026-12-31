@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { JUDGES } from "@/lib/content";
+import { JUDGES, type Judge } from "@/lib/content";
 import { mailto } from "@/lib/event";
-import { Section } from "./ui/section";
-import { LinkedInIcon } from "./ui/icons";
-import { PartnerLogo } from "./ui/partner-logo";
+import { Slab } from "./beacon/slab";
+import { Lit } from "./ui/lit";
 
 /**
- * Only people who have agreed to judge. Portraits share one 4:5 crop; each
- * judge's `focus` keeps the face in frame. A judge who has not sent a photo
- * yet shows their initials, and the bio, logo and LinkedIn link each appear
- * only once we have them.
+ * Only people who have agreed to judge. The portraits hang edge to edge in
+ * the dark, tinted by the lamp; the pointer is a light that shows them in
+ * their own colours, and on a phone each comes up as it passes the middle
+ * of the screen. `focus` keeps the face in frame. A judge with no photo
+ * yet shows their initials.
  */
 const initials = (name: string) =>
   name
@@ -19,90 +19,85 @@ const initials = (name: string) =>
     .filter((_, i, a) => i === 0 || i === a.length - 1)
     .join("")
     .toUpperCase();
+
 export function Judges() {
   return (
-    <Section
-      id="judges"
-      title="Judges"
-      lede="They walk the room at demo time and talk with every team. More are announced as they confirm."
-      aside={
-        <p className="text-ink-3">
-          Want to judge or mentor?{" "}
-          <a href={mailto("Judging or mentoring at Beacon Hacks")} className="link text-ink">
-            Email the team
-          </a>
-        </p>
-      }
-    >
-      <ul className="grid gap-5 lg:grid-cols-2">
-        {JUDGES.map((judge) => (
-          <li
-            key={judge.name}
-            className="reveal group flex flex-col rounded-3xl border border-line bg-card p-6 transition-[box-shadow,transform] duration-300 ease-out-quart hover:-translate-y-1 hover:shadow-[0_30px_60px_-36px_rgb(15_24_40/0.45)] sm:p-8"
-          >
-            <div className="flex gap-5 sm:gap-7">
-              <div className="relative aspect-[4/5] w-28 shrink-0 overflow-hidden rounded-2xl bg-fog-2 sm:w-36">
-                {judge.photo ? (
-                  <Image
-                    src={judge.photo}
-                    alt={`Portrait of ${judge.name}`}
-                    fill
-                    sizes="(min-width: 640px) 144px, 112px"
-                    quality={85}
-                    className="object-cover transition-transform duration-500 ease-out-quart group-hover:scale-[1.03]"
-                    style={{ objectPosition: judge.focus ?? "50% 30%" }}
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 grid place-items-center text-[2rem] font-bold font-stretch-[118%] tracking-[-0.03em] text-ink-3/70"
-                  >
-                    {initials(judge.name)}
-                  </span>
-                )}
-              </div>
+    <section id="judges" aria-labelledby="judges-title" className="bg-black pt-24 pb-24 text-white sm:pt-36 sm:pb-36 [&_:focus-visible]:outline-lamp">
+      <div className="wrap">
+        <h2 id="judges-title" className="text-lamp">
+          <span className="sr-only">Judges</span>
+          <Slab rows={["JUDGES"]} width={820} letter={128} className="max-sm:hidden" />
+          <Slab rows={["JUDGES"]} width={400} letter={118} className="sm:hidden" />
+        </h2>
+        <div className="mt-10 grid gap-x-16 gap-y-4 pb-14 text-[1.375rem] leading-[1.25] font-medium sm:mt-14 sm:pb-20 sm:text-[1.75rem] lg:grid-cols-2">
+          <p>They walk the room at demo time and talk with every team. We add more as they confirm.</p>
+          <p>
+            Want to judge or mentor?{" "}
+            <a href={mailto("Judging or mentoring at Beacon Hacks")} className="underline decoration-1 underline-offset-4 hover:text-lamp">
+              Email us
+            </a>
+            .
+          </p>
+        </div>
+      </div>
 
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex min-h-8 items-start justify-between gap-3">
-                  <span className="flex h-8 items-center">
-                    {judge.orgLogo ? (
-                      <PartnerLogo logo={judge.orgLogo} area={2400} />
-                    ) : judge.org ? (
-                      <span className="text-[0.9375rem] font-semibold">{judge.org}</span>
-                    ) : null}
-                  </span>
+      <Lit>
+        <ul className="grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-20">
+          {JUDGES.map((judge) => (
+            <li key={judge.name}>
+              <Portrait judge={judge} />
+              <div className="px-(--gut) pt-6 lg:px-6">
+                <h3 className="text-[1.75rem] leading-[1.02] font-semibold tracking-[-0.015em]">
                   {judge.linkedin ? (
-                    <a
-                      href={judge.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="-mt-1 -mr-1 grid size-10 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-[#0a66c2]/10 hover:text-[#0a66c2]"
-                    >
-                      <LinkedInIcon className="size-[1.125rem]" />
-                      <span className="sr-only">{judge.name} on LinkedIn (opens in a new tab)</span>
+                    <a href={judge.linkedin} target="_blank" rel="noopener noreferrer" className="decoration-2 underline-offset-4 hover:text-lamp hover:underline">
+                      {judge.name}
+                      <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
                     </a>
-                  ) : null}
-                </div>
-                <h3 className="mt-auto pt-5 text-[1.5rem] leading-[1.08] font-bold font-stretch-[118%] tracking-[-0.03em] sm:text-[1.75rem]">
-                  {judge.name}
+                  ) : (
+                    judge.name
+                  )}
                 </h3>
-                <p className="mt-2 leading-snug text-ink-3">
+                <p className="mt-2 text-lg leading-snug font-medium text-lamp">
                   {judge.role}
-                  {judge.org ? <span className="sr-only">, {judge.org}</span> : null}
+                  {judge.org ? `, ${judge.org}` : ""}
                 </p>
+                {judge.bio ? <p className="mt-3 leading-normal text-white/75">{judge.bio}</p> : null}
               </div>
-            </div>
+            </li>
+          ))}
+        </ul>
+      </Lit>
 
-            {judge.bio ? (
-              <p className="mt-6 border-t border-line pt-5 leading-relaxed text-ink-3">{judge.bio}</p>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+      <p className="wrap mt-16 text-white/75">Judges take part as individuals; their employers are not sponsors.</p>
+    </section>
+  );
+}
 
-      <p className="mt-14 max-w-2xl text-[0.875rem] leading-relaxed text-ink-3">
-        Judges take part as individuals; their employers are not sponsors.
-      </p>
-    </Section>
+function Portrait({ judge }: { judge: Judge }) {
+  if (!judge.photo)
+    return (
+      <div aria-hidden="true" className="grid aspect-square place-items-center bg-night-3 text-[5rem] font-semibold text-lamp">
+        {initials(judge.name)}
+      </div>
+    );
+  const photo = (alt: string, className: string) => (
+    <Image
+      src={judge.photo!}
+      alt={alt}
+      fill
+      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+      quality={85}
+      className={`scale-[1.03] object-cover ${className}`}
+      style={{ objectPosition: judge.focus ?? "50% 30%" }}
+    />
+  );
+  return (
+    <div data-lit className="lit relative isolate aspect-square overflow-clip bg-black sm:aspect-[4/5]">
+      {photo(`Portrait of ${judge.name}`, "brightness-110 contrast-[1.15] grayscale")}
+      <div aria-hidden="true" className="lit-tint absolute inset-0" />
+      <div aria-hidden="true" className="lit-true absolute inset-0">
+        {photo("", "")}
+      </div>
+    </div>
   );
 }

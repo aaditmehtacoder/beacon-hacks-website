@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Mona_Sans } from "next/font/google";
+import { Barlow_Semi_Condensed } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { EVENT } from "@/lib/event";
 import "./globals.css";
 
-/* One family for everything: Mona Sans, a variable grotesque with a width
-   axis. Headings run expanded and heavy; running text at normal width. */
-const mona = Mona_Sans({
-  variable: "--font-mona",
+/* One family for everything: Barlow, drawn from California's road signs
+   and number plates. */
+const barlow = Barlow_Semi_Condensed({
+  variable: "--font-barlow",
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
-  axes: ["wdth"],
   display: "swap",
 });
 
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060d1b",
+  themeColor: "#000000",
   colorScheme: "light",
 };
 
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   /* Anchor links glide (globals.css); data-scroll-behavior has Next jump,
      not glide, to the top of a new page. */
   return (
-    <html lang="en" className={mona.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={barlow.variable} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

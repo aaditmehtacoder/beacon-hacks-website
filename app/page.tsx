@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
-import { Hero } from "@/components/hero";
-import { About } from "@/components/about";
+import { About, Hero } from "@/components/beacon";
+import { Schedule } from "@/components/schedule";
 import { Tracks } from "@/components/tracks";
 import { Prizes } from "@/components/prizes";
-import { Schedule } from "@/components/schedule";
 import { Judges } from "@/components/judges";
 import { Sponsors } from "@/components/sponsors";
 import { Faq } from "@/components/faq";
+import { Closing } from "@/components/closing";
 import { SiteFooter } from "@/components/site-footer";
 import { EVENT } from "@/lib/event";
 import { FAQS } from "@/lib/content";
@@ -67,14 +67,15 @@ export default function Home() {
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <Hero />
         <About />
+        <Schedule />
         <Tracks />
         <Prizes />
-        <Schedule />
         <Judges />
         <Sponsors />
         <Faq />
+        <Closing />
       </main>
-      <SiteFooter closing home />
+      <SiteFooter home />
     </>
   );
 }

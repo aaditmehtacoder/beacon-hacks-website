@@ -1,61 +1,35 @@
-import { Section } from "./ui/section";
+"use client";
+
+import { Slab } from "./beacon/slab";
+import { Stage } from "./beacon/stage";
+import { TRACKS } from "./beacon/walls";
 
 /**
  * The tracks stay sealed until the opening ceremony, so nobody builds ahead.
  * Their names and briefs are deliberately not in this repo, which is public:
  * add them here at the ceremony, not before.
  */
-const SEALED = [
-  { name: "w-44 sm:w-52", lines: ["w-full", "w-[72%]"] },
-  { name: "w-52 sm:w-64", lines: ["w-[94%]", "w-[58%]"] },
-  { name: "w-40 sm:w-48", lines: ["w-[88%]", "w-[66%]"] },
-];
-
-/** A lamp not yet lit: the light comes on at the opening ceremony. */
-function UnlitLamp() {
-  return (
-    <svg viewBox="0 0 48 48" fill="none" className="size-14">
-      <circle cx="24" cy="24" r="4.5" className="stroke-ink-3" strokeWidth="2" />
-      <path
-        d="M15.5 15.5a12 12 0 0 0 0 17M32.5 15.5a12 12 0 0 1 0 17M10 10a19.8 19.8 0 0 0 0 28M38 10a19.8 19.8 0 0 1 0 28"
-        className="stroke-line-2"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray="2 5"
-      />
-    </svg>
-  );
-}
-
-/** The three tracks, sealed until the day. */
 export function Tracks() {
   return (
-    <Section
+    <section
       id="tracks"
-      title="Three tracks"
-      lede="Revealed at the opening ceremony, so nobody starts early. Pick one at kickoff."
+      aria-labelledby="tracks-title"
+      className="relative flex h-svh min-h-[36rem] scroll-mt-[calc(-1*(var(--header-h)+1.5rem))] flex-col justify-end bg-black text-white"
     >
-      <ol className="border-t border-line">
-        {SEALED.map((bars, i) => (
-          <li
-            key={i}
-            className="grid gap-x-10 gap-y-5 border-b border-line py-10 sm:py-12 lg:grid-cols-12 lg:items-center"
-          >
-            <span className="sr-only">Track {i + 1}: revealed at the opening ceremony.</span>
-            <div aria-hidden="true" className="flex items-center gap-5 lg:col-span-5">
-              <span className="shrink-0">
-                <UnlitLamp />
-              </span>
-              <span className={`block h-8 rounded-full bg-ink/[0.07] sm:h-10 ${bars.name}`} />
-            </div>
-            <div aria-hidden="true" className="flex max-w-2xl flex-col gap-3 lg:col-span-7">
-              {bars.lines.map((w) => (
-                <span key={w} className={`block h-3.5 rounded-full bg-ink/[0.05] ${w}`} />
-              ))}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Section>
+      <Stage build={TRACKS}>
+        <div className="absolute inset-x-[20%] top-1/4 text-lamp">
+          <Slab rows={["123"]} width={389} letter={150} />
+        </div>
+      </Stage>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-linear-to-t from-black via-black/55 to-transparent" />
+      <div className="wrap relative pb-10 sm:pb-14">
+        <h2 id="tracks-title" className="heading">
+          Three tracks
+        </h2>
+        <p className="mt-3 max-w-[34rem] text-[1.375rem] leading-[1.25] font-medium sm:text-[1.75rem]">
+          They stay closed until the opening ceremony, so nobody starts early. You pick one when hacking begins.
+        </p>
+      </div>
+    </section>
   );
 }

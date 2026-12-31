@@ -1,15 +1,8 @@
-# Fonts for the generated share image
+# Share card assets
 
-`app/opengraph-image.tsx` draws with these. `next/og` needs TTF, OTF or
-WOFF files (not WOFF2), read from disk at build time.
+Used by `app/opengraph-image.tsx`, which needs a font file rather than a web font.
 
-| File | Instance |
-| --- | --- |
-| `MonaSans-Expanded-ExtraBold.ttf` | Mona Sans, width 125, weight 800: the title |
-| `MonaSans-SemiExpanded-Bold.ttf` | Mona Sans, width 112.5, weight 700: labels |
-| `MonaSans-Medium.ttf` | Mona Sans, width 100, weight 500: running text |
-
-All three are the static instances Google Fonts serves for those axis
-values (`fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@125,800`
-and so on), unmodified. Mona Sans is by GitHub under the SIL Open Font
-License 1.1 (`OFL-Mona-Sans.txt`), which allows bundling it with the site.
+| File | What it is |
+|---|---|
+| `wall.jpg` | The hero's wall of letters, a screenshot of the page at 1200 x 630 |
+| `BarlowSemiCondensed-Medium.ttf` | Barlow Semi Condensed 500, from github.com/google/fonts (OFL, in `OFL-Barlow.txt`) |

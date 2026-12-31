@@ -10,7 +10,6 @@ import { OutArrow } from "./ui/button";
 /** Sections that light up a nav item while they fill the middle of the screen. */
 const SECTION_TO_NAV: Record<string, string> = {
   about: "#about",
-  tracks: "#about",
   schedule: "#schedule",
   judges: "#judges",
   sponsors: "#sponsors",
@@ -22,15 +21,13 @@ type Props = {
   home?: boolean;
   /** Hide the Apply button where it would point at the page itself. */
   showApply?: boolean;
-  /** For a page that opens on the night: it runs up under the header, and
-      the glass starts out clearer so the sky shows through. Elsewhere the
-      header keeps its own place above the page. */
+  /** For a page that opens on a full-screen scene: it runs up under the
+      header, which stays clear until the scene has passed. */
   overlay?: boolean;
 };
 
 /**
- * The sticky header: a bar of night glass floating at the top of the page,
- * with Donate, the Discord invite and Apply at its right. The phone menu is a
+ * The sticky header: links, with Donate, Discord and Apply at the right. The phone menu is a
  * native <details> disclosure, so it opens and closes even before (or
  * without) JavaScript; script only adds the niceties: Escape, a click
  * outside, or following a link closes it.
@@ -42,7 +39,6 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
   const [active, setActive] = useState("");
   const discord = EVENT.social.discord;
   const href = (anchor: string) => (home ? anchor : `/${anchor}`);
-  /* At the top of a night page only the sky is behind the glass. */
   const clear = overlay && !scrolled && !open;
 
   const closeMenu = useCallback((returnFocus: boolean) => {
@@ -52,9 +48,15 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
     if (returnFocus) details.querySelector("summary")?.focus();
   }, []);
 
-  /* Once the page moves, the glass smokes over: content passes beneath. */
+  /* Clear over the opening scene, solid once the page has moved past it. */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      /* data-scene: how many screens before its end the scene turns bright. */
+      const scene = document.querySelector<HTMLElement>("[data-scene]");
+      setScrolled(
+        scene ? scene.getBoundingClientRect().bottom < Number(scene.dataset.scene) * window.innerHeight : window.scrollY > 8,
+      );
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -107,32 +109,15 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
   }, [home]);
 
   return (
-    <header
-      className={`pointer-events-none sticky top-0 z-50 pt-2 sm:pt-3 ${overlay ? "-mb-[var(--header-h)]" : ""}`}
-    >
-      <div className="wrap">
-        {/* The gap above plus this bar's h-14 make --header-h. */}
-        <div
-          className={`glass pointer-events-auto relative -mx-3 flex h-14 items-center gap-3 rounded-full pr-2 pl-3 sm:-mx-4 sm:gap-6 sm:pl-4 ${
-            clear ? "[--glass-tint:42%]" : ""
-          }`}
-        >
-          {/* The lamp catching the rim of the glass. */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-12 -bottom-px h-px bg-linear-to-r from-transparent via-lamp/35 to-transparent"
-          />
-
-          <Link
-            href={home ? "#top" : "/"}
-            className="-mx-1.5 flex shrink-0 items-center gap-2.5 rounded-full px-1.5 py-1"
-            aria-label="Beacon Hacks, home"
-          >
+    <header className={`sticky top-0 z-50 ${overlay ? "-mb-[var(--header-h)]" : ""}`}>
+      <div className={`relative text-moon transition-colors duration-300 [&_:focus-visible]:outline-lamp ${clear ? "" : "bg-black"}`}>
+        <div className="wrap flex h-(--header-h) items-center gap-8">
+          <Link href={home ? "#top" : "/"} className="flex shrink-0 items-center gap-2.5" aria-label="Beacon Hacks, home">
             <BeaconMark className="size-7 text-lamp" />
-            <span className="text-[1.0625rem] leading-none font-bold font-stretch-125% tracking-[-0.02em]">Beacon Hacks</span>
+            <span className="text-lg leading-none font-semibold">Beacon Hacks</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden gap-7 lg:flex">
             {NAV.map((item) => {
               const current = home && active === item.href;
               return (
@@ -140,9 +125,7 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
                   key={item.href}
                   href={href(item.href)}
                   aria-current={current ? "true" : undefined}
-                  className={`rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors duration-200 ${
-                    current ? "bg-moon/8 text-lamp" : "text-moon-2 hover:bg-moon/6 hover:text-moon"
-                  }`}
+                  className={`text-base transition-colors duration-150 hover:text-lamp ${current ? "text-lamp" : "text-moon"}`}
                 >
                   {item.label}
                 </a>
@@ -150,12 +133,12 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
             })}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <div className="ml-auto flex items-center gap-7">
             <a
               href={EVENT.hcb.donate}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-9 items-center rounded-full border border-moon/20 px-3.5 text-[0.875rem] font-semibold font-stretch-[112.5%] tracking-[-0.005em] whitespace-nowrap text-moon transition-[border-color,color,transform] duration-200 ease-out-quart hover:-translate-y-px hover:border-lamp/70 hover:text-lamp active:translate-y-0 sm:inline-flex"
+              className="hidden text-base transition-colors duration-150 hover:text-lamp sm:block"
             >
               Donate
               <span className="sr-only"> (opens in a new tab)</span>
@@ -166,17 +149,16 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
                 href={discord}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden h-9 items-center gap-2 rounded-full border border-moon/20 px-3.5 text-[0.875rem] font-semibold font-stretch-[112.5%] tracking-[-0.005em] whitespace-nowrap text-moon transition-[background-color,border-color,transform] duration-200 ease-out-quart hover:-translate-y-px hover:border-[#5865f2] hover:bg-[#5865f2] active:translate-y-0 sm:inline-flex"
+                className="hidden text-base transition-colors duration-150 hover:text-lamp sm:block"
               >
-                <DiscordIcon className="size-[1.125rem]" />
-                <span aria-hidden="true">Discord</span>
-                <span className="sr-only">Beacon Hacks on Discord (opens in a new tab)</span>
+                Discord
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ) : null}
 
             {showApply ? <ApplyButton size="sm">Apply</ApplyButton> : null}
 
-            <details ref={menu} className="group lg:hidden" onToggle={(e) => setOpen(e.currentTarget.open)}>
+            <details ref={menu} className="group -ml-4 lg:hidden" onToggle={(e) => setOpen(e.currentTarget.open)}>
               <summary className="grid size-10 cursor-pointer place-items-center rounded-full text-moon transition-colors hover:bg-moon/10">
                 <span className="sr-only">Menu</span>
                 <svg viewBox="0 0 16 16" className="size-[1.125rem]" aria-hidden="true" fill="none">
@@ -197,14 +179,14 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
                 </svg>
               </summary>
 
-              <div className="glass pop absolute inset-x-0 top-full mt-2 rounded-[1.75rem] p-2 [--glass-tint:90%]">
+              <div className="pop absolute inset-x-0 top-full bg-black px-1 pb-5">
                 <nav aria-label="Main" className="flex flex-col">
                   {NAV.map((item) => (
                     <a
                       key={item.href}
                       href={href(item.href)}
                       onClick={() => closeMenu(false)}
-                      className="rounded-[1.25rem] px-4 py-3 text-[1.375rem] font-bold font-stretch-125% tracking-[-0.02em] text-moon transition-colors hover:bg-moon/6 hover:text-lamp"
+                      className="rounded-md px-4 py-3 text-[1.375rem] font-medium text-moon transition-colors hover:bg-moon/6 hover:text-lamp"
                     >
                       {item.label}
                     </a>
@@ -214,7 +196,7 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => closeMenu(false)}
-                    className="group mt-2 flex items-center justify-between rounded-[1.25rem] border border-moon/20 px-4 py-3.5 text-[1.0625rem] font-semibold font-stretch-[112.5%] text-moon transition-colors hover:border-lamp/70 hover:text-lamp"
+                    className="group mt-2 flex items-center justify-between rounded-md border border-moon/20 px-4 py-3.5 text-[1.0625rem] font-semibold text-moon transition-colors hover:border-lamp/70 hover:text-lamp"
                   >
                     Donate
                     <OutArrow />
@@ -226,7 +208,7 @@ export function SiteHeader({ home = true, showApply = true, overlay = false }: P
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => closeMenu(false)}
-                      className="mt-2 flex items-center gap-3 rounded-[1.25rem] bg-[#5865f2] px-4 py-3.5 text-[1.0625rem] font-semibold font-stretch-[112.5%] text-white transition-colors hover:bg-[#4752c4]"
+                      className="mt-2 flex items-center gap-3 rounded-md bg-[#5865f2] px-4 py-3.5 text-[1.0625rem] font-semibold text-white transition-colors hover:bg-[#4752c4]"
                     >
                       <DiscordIcon className="size-6" />
                       Join the Discord
