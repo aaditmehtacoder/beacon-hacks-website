@@ -4,7 +4,6 @@ import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError, fieldNightClass } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
-import { EVENT } from "@/lib/event";
 import { ROLES, loadNotifySchema, useNotifySignup, type Role } from "./use-notify-signup";
 
 /**
@@ -30,13 +29,12 @@ export function NotifyInline() {
   if (done) {
     return (
       <div>
-        <p ref={status} tabIndex={-1} className="text-[1.5rem] leading-tight font-bold font-stretch-[118%] tracking-[-0.025em] focus:outline-none">
+        <p ref={status} tabIndex={-1} className="text-[1.5rem] leading-tight font-bold tracking-[-0.025em] focus:outline-none">
           You are on the list.
         </p>
         <p className="mt-3 leading-relaxed text-moon-2">
-          We have <span className="font-semibold text-moon">{email.trim().toLowerCase()}</span>. One
-          email when the {EVENT.venue.confirmed ? "date is" : "date and venue are"} confirmed, then
-          only real news.
+          We have <span className="font-semibold text-moon">{email.trim().toLowerCase()}</span>. We&rsquo;ll
+          write when there is news about the day.
         </p>
       </div>
     );
@@ -44,14 +42,11 @@ export function NotifyInline() {
 
   return (
     <form onSubmit={onSubmit} noValidate aria-labelledby={`${emailId}-title`}>
-      <p id={`${emailId}-title`} className="text-[1.25rem] leading-tight font-bold font-stretch-[118%] tracking-[-0.02em]">
-        Not a student? Get updates.
-      </p>
-      <p className="mt-2 text-[0.9375rem] leading-relaxed text-moon-3">
-        For parents, mentors, judges and sponsors.
+      <p id={`${emailId}-title`} className="max-w-[44rem] text-[1.375rem] leading-[1.25] font-medium sm:text-[1.75rem]">
+        If you&rsquo;re a parent, mentor, judge or sponsor, leave an email and we&rsquo;ll send you news about the day.
       </p>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_13.5rem_auto] sm:items-start">
+      <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1fr)_13.5rem_auto] sm:items-start">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={emailId} className="sr-only">
             Email
@@ -89,7 +84,7 @@ export function NotifyInline() {
       </div>
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-xl border border-danger-night/50 px-4 py-3 text-[0.9375rem] text-danger-night">
+        <p role="alert" className="mt-4 rounded-md border border-danger-night/50 px-4 py-3 text-[0.9375rem] text-danger-night">
           {error}
         </p>
       ) : null}

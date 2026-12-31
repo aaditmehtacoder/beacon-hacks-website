@@ -7,14 +7,14 @@ import type { ReactNode } from "react";
  * aria-invalid="true" turns red.
  */
 export const fieldClass =
-  "w-full rounded-xl border border-line-2 bg-card px-4 py-3 text-base text-ink " +
+  "w-full rounded-md border border-line-2 bg-card px-4 py-3 text-base text-ink " +
   "placeholder:text-ink-3/70 transition-[border-color,box-shadow] duration-200 " +
   "hover:border-ink-3/60 focus:border-ink focus:shadow-[0_0_0_4px_rgb(255_199_44/0.35)] focus:outline-none " +
   "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(180_35_24/0.18)]";
 
 /** The same field on the night: moon text, a lamp border on focus. */
 export const fieldNightClass =
-  "w-full rounded-xl border border-moon/20 bg-moon/[0.04] px-4 py-3 text-base text-moon " +
+  "w-full rounded-md border border-moon/20 bg-moon/[0.04] px-4 py-3 text-base text-moon " +
   "placeholder:text-moon-3/70 transition-[border-color,box-shadow,background-color] duration-200 " +
   "hover:border-moon/35 focus:border-lamp focus:bg-moon/[0.06] focus:shadow-[0_0_0_4px_rgb(255_199_44/0.18)] focus:outline-none " +
   "aria-[invalid=true]:border-danger-night";

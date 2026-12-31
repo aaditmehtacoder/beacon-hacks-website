@@ -40,7 +40,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
       onSubmit={onSubmit}
       className="w-full max-w-sm rounded-[1.75rem] border border-line bg-card p-7 shadow-[0_40px_80px_-50px_rgb(15_24_40/0.45)] sm:p-9"
     >
-      <h1 className="text-[1.75rem] leading-none font-extrabold tracking-[-0.03em]">Organizers only</h1>
+      <h1 className="text-[1.75rem] leading-none font-bold tracking-[-0.03em]">Organizers only</h1>
       <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-3">Signed waivers and check-in.</p>
 
       {!configured ? (

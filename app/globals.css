@@ -3,68 +3,51 @@
 /* ============================================================
    Beacon Hacks design system
 
-   A lighthouse at night. The hero, the closing and the header are the
-   night over the bay; the content sits on fog-white "day" sections with
-   hairline rules. One accent, the lamp: yellow light on the night, and a
-   yellow fill (with ink text on it) by day. Yellow is never text on the
-   fog: small accent text there uses the deep lamp tone instead.
+   Black slabs, one lamp, and the light it throws. A page is black where
+   the lamp is behind something, lamp yellow where it is not, and white
+   for what has to be read as it is (logos, the waiver). Yellow is never
+   text on white: small accent text there uses the deep lamp tone.
 
    Every colour lives here as a token; components name tokens, not
-   colours. Contrast on the grounds they are used on:
-     moon 17.6, moon-2 12.7, moon-3 7.8, lamp 12.5 on night
-     ink 16.6, ink-2 9.7, ink-3 6.1, lamp-deep 5.3 on fog
+   colours.
    ============================================================ */
 
 @theme {
-  /* --- night: hero, closing, header, footer --- */
-  --color-night:   oklch(0.16 0.032 262);   /* #060d1b */
-  --color-night-2: oklch(0.205 0.04 262);   /* #0d1729, raised on night */
-  --color-night-3: oklch(0.27 0.05 262);    /* #19263f, panels on night */
-  --color-moon:    oklch(0.965 0.012 85);   /* text on night */
-  --color-moon-2:  oklch(0.86 0.02 255);    /* secondary text on night */
-  --color-moon-3:  oklch(0.72 0.03 255);    /* quiet text on night */
+  /* --- the dark --- */
+  --color-night:   #000000;
+  --color-night-2: #110b07;                 /* raised */
+  --color-night-3: #21150c;                 /* panels */
+  --color-moon:    #ffffff;                 /* text */
+  --color-moon-2:  oklch(0.86 0.012 75);    /* secondary text */
+  --color-moon-3:  oklch(0.74 0.014 75);    /* quiet text */
 
-  /* --- the scene: sky, hills, water, the lighthouse --- */
-  --color-sky:      oklch(0.13 0.028 262);  /* the top of the sky */
-  --color-horizon:  oklch(0.31 0.068 262);  /* the glow along the water */
-  --color-hill-far: oklch(0.215 0.045 262); /* the hills across the bay */
-  --color-hill:     oklch(0.165 0.035 262); /* the near hills */
-  --color-land:     oklch(0.115 0.025 262); /* the headland */
-  --color-sea:      oklch(0.235 0.05 260);  /* the water at the horizon */
-  --color-tower:    oklch(0.6 0.032 255);   /* the moonlit tower */
-  --color-tower-2:  oklch(0.44 0.035 258);  /* its shaded side */
-
-  /* --- day: the content --- */
-  --color-fog:   oklch(0.976 0.005 247);    /* the page */
-  --color-fog-2: oklch(0.948 0.008 247);    /* recessed fills */
-  --color-card:  oklch(0.995 0.002 247);    /* raised surface */
-  --color-ink:   oklch(0.21 0.035 262);
-  --color-ink-2: oklch(0.37 0.035 260);
-  --color-ink-3: oklch(0.48 0.03 258);
-  --color-line:   oklch(0.905 0.01 252);    /* hairlines */
-  --color-line-2: oklch(0.85 0.014 252);    /* field borders, stronger rules */
+  /* --- paper: the waiver, the code of conduct, the admin pages --- */
+  --color-fog:   #ffffff;                   /* the page */
+  --color-fog-2: oklch(0.962 0.008 85);     /* recessed fills */
+  --color-card:  #ffffff;                   /* raised surface */
+  --color-ink:   #0a0705;
+  --color-ink-2: oklch(0.34 0.015 60);
+  --color-ink-3: oklch(0.45 0.015 60);
+  --color-line:   oklch(0.89 0.01 80);      /* hairlines */
+  --color-line-2: oklch(0.8 0.014 80);      /* field borders, stronger rules */
 
   /* --- the lamp --- */
-  --color-lamp:      #ffc72c;               /* fills; light on the night */
+  --color-lamp:      #ffc72c;               /* fills; light on the dark */
   --color-lamp-hi:   #ffd659;               /* hover on a lamp fill */
-  --color-lamp-deep: oklch(0.52 0.115 72);  /* accent text on fog */
+  --color-lamp-deep: oklch(0.52 0.115 72);  /* accent text on paper */
   --color-lamp-wash: oklch(0.975 0.045 92); /* tint behind notes */
 
   /* --- links inside long legal text (the waiver), where a lamp underline
      would be lost: plain web blue, 6:1 on card --- */
   --color-link-blue: #1a56db;
 
-  /* --- the day passing, for the schedule --- */
-  --color-morning:   oklch(0.945 0.02 240);
-  --color-afternoon: oklch(0.955 0.06 88);
-
   /* --- form errors --- */
   --color-danger:      #b42318;
   --color-danger-wash: #fdecea;
   --color-danger-night: #ffb4a8;
 
-  /* --- type: Mona Sans for everything; width does the hierarchy --- */
-  --font-sans: var(--font-mona), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* --- type: Barlow for everything; size does the hierarchy --- */
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* --- motion --- */
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -72,8 +55,7 @@
 }
 
 :root {
-  /* The header's full height: its gap above the glass bar plus the bar
-     (h-14). Pages that open on the night run up under it by this much. */
+  /* The header's height. Pages that open on the dark run up under it. */
   --header-h: 4rem;
   --gut: 1.25rem;
   color-scheme: light;
@@ -107,13 +89,11 @@
     outline-offset: 3px;
     border-radius: 6px;
   }
-  .night :focus-visible,
-  .glass :focus-visible { outline-color: var(--color-lamp); }
+  .night :focus-visible { outline-color: var(--color-lamp); }
 
   h1, h2, h3, h4 {
-    font-stretch: 125%;
-    font-weight: 750;
-    letter-spacing: -0.025em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
@@ -139,53 +119,17 @@
   color: var(--color-moon);
 }
 
-/* Night glass, for what floats over the page: the header and its phone
-   menu. The page passes beneath blurred and a little richer, under a sheen
-   that catches the light at the top. The tint is deep enough that moon-2
-   text keeps 7:1 even over the fog; lower `--glass-tint` only where the
-   night is all that is behind. Like `night`, it flips focus rings to the
-   lamp. The element must be positioned (relative or absolute).
-
-   The glass is a layer behind the content rather than the element itself:
-   an element with a backdrop-filter becomes the backdrop for everything
-   inside it, so glass nested in glass (the menu in the header) would blur
-   nothing. */
-@utility glass {
-  isolation: isolate;
-  color: var(--color-moon);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background-color: color-mix(in oklab, var(--color-night) var(--glass-tint, 80%), transparent);
-    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--color-moon) 6%, transparent), transparent 60%);
-    -webkit-backdrop-filter: blur(18px) saturate(1.6);
-    backdrop-filter: blur(18px) saturate(1.6);
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklab, var(--color-moon) 10%, transparent),
-      inset 0 0 0 1px color-mix(in oklab, var(--color-moon) 8%, transparent),
-      0 18px 40px -20px color-mix(in oklab, var(--color-night) 70%, transparent);
-    transition: background-color 0.5s var(--ease-out-quart);
-  }
-}
-
-/* Section headings: expanded and heavy. */
+/* Section headings. */
 @utility heading {
-  font-stretch: 125%;
-  font-weight: 780;
-  font-size: clamp(2.375rem, 5.4vw, 4.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 
 /* A small label. Used sparingly: on a fact, a status, a group. It sets
    no colour, so each use names one. */
 @utility kicker {
-  font-stretch: 112.5%;
   font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.14em;
@@ -206,102 +150,46 @@
   &:hover { text-decoration-thickness: 0.32em; text-decoration-color: var(--color-lamp); }
 }
 
-/* ------------------------------------------------------------ the night scene
-
-   The lighthouse's beam sweeps back and forth: scaleX from -1 (inland, over
-   the title) through 0 (turned toward you, when the lamp flashes) to 1
-   (out to sea) and back. The ease-in-out timing makes the projection read
-   as a turning light rather than a wiper. Only transform and opacity
-   animate. Under reduced motion the beam holds still, pointing inland. */
-
-@keyframes sweep {
-  0%   { transform: scaleX(-1); }
-  50%  { transform: scaleX(1); }
-  100% { transform: scaleX(-1); }
-}
-
-/* Turned away from you, the beam is hidden by the tower. */
-@keyframes sweep-fade {
-  0%, 68%, 82%, 100% { opacity: 1; }
-  75% { opacity: 0.15; }
-}
-
-@keyframes flash {
-  0%, 18%, 32%, 100% { opacity: 0; transform: scale(0.55); }
-  25% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
-}
-
-@keyframes fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
+/* ------------------------------------------------------------ motion */
 
 @keyframes pop {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
   to   { opacity: 1; transform: none; }
 }
 
-/* Scroll reveal: a short rise as a block comes into view, driven by the
-   scroll position itself (no script). Browsers without scroll-driven
-   animations, and visitors who ask for reduced motion, see it in place. */
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(32px); }
-  to   { opacity: 1; transform: none; }
+/* ------------------------------------------------------------ the judges' wall
+
+   Three layers to a portrait: the photo in grey, the lamp's colour over
+   it, and the photo as it is, seen only through the pool of light. */
+
+.lit { --x: -999px; --y: 0px; }
+.lit-tint {
+  background: linear-gradient(to bottom, #ffb52e, #f0690c 72%, #a92a03);
+  mix-blend-mode: multiply;
+}
+.lit-true {
+  -webkit-mask-image: radial-gradient(circle 17rem at var(--x) var(--y), #000 35%, transparent);
+  mask-image: radial-gradient(circle 17rem at var(--x) var(--y), #000 35%, transparent);
 }
 
-@keyframes sun-up {
-  from { opacity: 0.2; transform: translateY(9px); }
-  to   { opacity: 1; transform: none; }
+@keyframes pass {
+  0%, 22%, 78%, 100% { opacity: 0; }
+  42%, 58% { opacity: 1; }
 }
 
-.beam {
-  transform: scaleX(-1);
-  transform-origin: 0 50%;
+/* No pointer to carry the light: the photo comes up as it goes past. */
+@media (hover: none) {
+  .lit-true { -webkit-mask-image: none; mask-image: none; }
+  @supports (animation-timeline: view()) {
+    .lit-true { animation: pass linear both; animation-timeline: view(); }
+  }
 }
-
-/* The glare as the beam faces you. Zero-sized and anchored on the lamp,
-   so it scales out from the lantern. */
-.lamp-flash {
-  opacity: 0;
-  transform-origin: 0 0;
+@media (prefers-reduced-motion: reduce) {
+  .lit-true { -webkit-mask-image: none; mask-image: none; animation: none !important; opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .beam {
-    animation:
-      sweep 16s cubic-bezier(0.45, 0, 0.55, 1) infinite,
-      sweep-fade 16s linear infinite;
-    will-change: transform;
-  }
-  .lamp-flash { animation: flash 16s linear infinite; }
-  .rise { animation: rise 0.7s var(--ease-out-expo) both; }
-  .rise-2 { animation-delay: 0.08s; }
-  .rise-3 { animation-delay: 0.16s; }
-  .fade { animation: fade 0.9s var(--ease-out-quart) both; }
-  /* No fill: once it ends it lets go. A held opacity animation keeps the
-     element a backdrop root, and glass inside it (the phone menu) would
-     stop blurring the page. */
   .pop { animation: pop 0.16s var(--ease-out-quart); }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry var(--reveal-from, 0%) cover var(--reveal-to, 26%);
-    }
-    .sun-up {
-      animation: sun-up linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 40%;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,7 +203,6 @@
 
 @media print {
   .no-print { display: none !important; }
-  .reveal, .sun-up { animation: none !important; }
   body { background: #fff; }
   /* The waiver's printed copy: just the record. */
   body:has([data-print="waiver"]) > header { display: none !important; }

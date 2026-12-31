@@ -1,56 +1,57 @@
+import { Fragment } from "react";
 import { PARTNERS, PRIZES_AND_PERKS, type Perk } from "@/lib/content";
-import { Section } from "./ui/section";
-import { PartnerLogo } from "./ui/partner-logo";
-
-const GROUPS = [
-  { kind: "prize", title: "For the winners" },
-  { kind: "perk", title: "For every builder" },
-] as const;
 
 /**
- * Who gives, and no more: each sponsor's logo, for the winners or for every
- * builder. What each one gives goes to participants before the day.
+ * Who gives, and no more: what each one gives goes to participants before
+ * the day. The names link to each company; their logos are with the
+ * sponsors.
  */
 export function Prizes() {
+  const from = (kind: Perk["kind"]) => PRIZES_AND_PERKS.filter((p) => p.kind === kind);
   return (
-    <Section
-      id="prizes"
-      title="Prizes and perks"
-      lede="Prizes for the winners and perks for every builder. Participants get the details before the day."
-    >
-      <div className="flex flex-col gap-12">
-        {GROUPS.map((group) => (
-          <div key={group.kind}>
-            <h3 className="border-b border-ink pb-4 text-[1.25rem] leading-tight font-bold font-stretch-[118%] tracking-[-0.02em]">
-              {group.title}
-            </h3>
-            <ul className="flex flex-wrap items-center gap-x-8 gap-y-6 pt-8 sm:gap-x-12">
-              {PRIZES_AND_PERKS.filter((p) => p.kind === group.kind).map((perk) => (
-                <Giver key={perk.from} perk={perk} />
-              ))}
-            </ul>
-          </div>
-        ))}
+    <section id="prizes" aria-labelledby="prizes-title" className="bg-lamp py-28 text-black sm:py-40 [&_:focus-visible]:outline-black">
+      <h2 id="prizes-title" className="sr-only">
+        Prizes and perks
+      </h2>
+      <div className="wrap flex flex-col gap-[0.7em] text-[clamp(2.125rem,5vw,4.5rem)] leading-[1.04] font-semibold tracking-[-0.02em]">
+        <p>
+          Winners get prizes from <Names perks={from("prize")} />.
+        </p>
+        <p>
+          Everyone who builds gets something from <Names perks={from("perk")} />.
+        </p>
       </div>
-    </Section>
+      <p className="wrap mt-10 text-xl font-medium sm:mt-14 sm:text-2xl">Participants get the details before the day.</p>
+    </section>
   );
 }
 
-function Giver({ perk }: { perk: Perk }) {
-  const partner = PARTNERS.find((p) => p.id === perk.partner);
-  return (
-    <li className="reveal flex flex-col gap-1">
-      <span className="flex h-10 items-center">
-        {partner?.logo ? (
-          <>
-            <PartnerLogo logo={partner.logo} scale={partner.logoScale} area={3400} />
-            <span className="sr-only">{perk.from}</span>
-          </>
+function Names({ perks }: { perks: Perk[] }) {
+  return perks.map((perk, i) => {
+    const site = PARTNERS.find((p) => p.id === perk.partner)?.website;
+    const name = (
+      <>
+        {perk.from}
+        {perk.status === "pending" ? " (being finalized)" : ""}
+      </>
+    );
+    return (
+      <Fragment key={perk.from}>
+        {i === 0 ? "" : i === perks.length - 1 ? " and " : ", "}
+        {site ? (
+          <a
+            href={site}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[0.05em] underline-offset-[0.12em] transition-colors duration-100 hover:bg-black hover:text-lamp hover:no-underline"
+          >
+            {name}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         ) : (
-          <span className="text-[1.125rem] font-bold font-stretch-[112.5%] tracking-[-0.01em]">{perk.from}</span>
+          name
         )}
-      </span>
-      {perk.status === "pending" ? <span className="text-[0.8125rem] text-ink-3">Being finalized</span> : null}
-    </li>
-  );
+      </Fragment>
+    );
+  });
 }

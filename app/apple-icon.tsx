@@ -25,7 +25,7 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#060d1b",
+        background: "#000000",
       }}
     >
       <img src={MARK} width={150} height={150} alt="" />

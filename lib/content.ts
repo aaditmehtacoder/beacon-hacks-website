@@ -514,8 +514,6 @@ export type Package = {
   pitch: string;
   /** New at this level. Each package also includes the one before it. */
   benefits: string[];
-  /** Open places drawn on the sponsor wall. Not a cap: no tier is exclusive. */
-  slots: number;
 };
 
 /**
@@ -528,7 +526,6 @@ export const PACKAGES: Package[] = [
     id: "supporter",
     name: "Supporter",
     priceUsd: 250,
-    slots: 6,
     pitch: "Put your name behind a free day of building.",
     benefits: [
       "Logo on the website",
@@ -540,7 +537,6 @@ export const PACKAGES: Package[] = [
     id: "community",
     name: "Community",
     priceUsd: 500,
-    slots: 4,
     pitch: "More visibility, and a prize with your name on it.",
     benefits: [
       "Larger logo placement",
@@ -551,7 +547,6 @@ export const PACKAGES: Package[] = [
     id: "partner",
     name: "Partner",
     priceUsd: 1_000,
-    slots: 3,
     pitch: "Get in the room with the students building.",
     benefits: [
       "Prominent logo placement",
@@ -563,7 +558,6 @@ export const PACKAGES: Package[] = [
     id: "presenting",
     name: "Presenting",
     priceUsd: 2_500,
-    slots: 1,
     pitch: "Lead the day with us.",
     benefits: [
       "Largest logo placement",
@@ -586,7 +580,7 @@ export type Faq = {
 export const FAQS: Faq[] = [
   {
     q: "What is a hackathon?",
-    a: "A day of building something from scratch, usually with a small team, and showing it off at the end. It might be an app, a game, a website or a hardware hack. Winning is a bonus; finishing something with other people is the point.",
+    a: "A day of building something from scratch, usually with a small team, and showing it off at the end. It might be an app, a game, a website or a hardware hack.",
   },
   {
     q: "Who can apply?",

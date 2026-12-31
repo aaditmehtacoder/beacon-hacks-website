@@ -100,7 +100,7 @@ export function Select<T extends string>({
         aria-labelledby={`${id}-label ${id}-button`}
         onClick={() => (open ? close() : show())}
         onKeyDown={onButtonKey}
-        className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-moon/[0.04] px-4 py-3 text-left text-base text-moon transition-[border-color,box-shadow,background-color] duration-200 hover:border-moon/35 focus-visible:border-lamp focus-visible:shadow-[0_0_0_4px_rgb(255_199_44/0.18)] focus-visible:outline-none ${
+        className={`flex w-full items-center justify-between gap-3 rounded-md border bg-moon/[0.04] px-4 py-3 text-left text-base text-moon transition-[border-color,box-shadow,background-color] duration-200 hover:border-moon/35 focus-visible:border-lamp focus-visible:shadow-[0_0_0_4px_rgb(255_199_44/0.18)] focus-visible:outline-none ${
           open ? "border-lamp bg-moon/[0.06] shadow-[0_0_0_4px_rgb(255_199_44/0.18)]" : "border-moon/20"
         }`}
       >
@@ -129,7 +129,7 @@ export function Select<T extends string>({
                 aria-selected={isSelected}
                 onPointerMove={() => setActive(i)}
                 onClick={() => choose(i)}
-                className={`flex cursor-pointer items-center justify-between gap-6 rounded-xl px-3.5 py-2.5 text-[0.9375rem] transition-colors duration-100 ${
+                className={`flex cursor-pointer items-center justify-between gap-6 rounded-md px-3.5 py-2.5 text-[0.9375rem] transition-colors duration-100 ${
                   i === active ? "bg-moon/10 text-moon" : "text-moon-2"
                 }`}
               >

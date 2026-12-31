@@ -4,12 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 export type Variant = "lamp" | "ink" | "outline" | "outline-night";
 export type Size = "sm" | "md" | "lg";
 
-/* Pills with a semi-expanded label. Hover lifts a hair; press settles. */
 const BASE =
-  "relative inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap font-semibold font-stretch-[112.5%] tracking-[-0.005em] select-none " +
-  "transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out-quart " +
-  "hover:-translate-y-px active:translate-y-0 " +
-  "disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0";
+  "relative inline-flex items-center justify-center gap-2 rounded-md whitespace-nowrap font-semibold select-none " +
+  "transition-[background-color,border-color,color] duration-150 " +
+  "disabled:cursor-not-allowed disabled:opacity-55";
 
 /**
  * lamp: the main action, on night or fog (Apply, Send).
@@ -17,9 +15,7 @@ const BASE =
  * outline / outline-night: the quiet secondary action on fog / on night.
  */
 const VARIANT: Record<Variant, string> = {
-  lamp:
-    "bg-lamp text-ink shadow-[0_1px_0_rgb(255_255_255/0.45)_inset,0_10px_30px_-12px_rgb(255_199_44/0.7)] " +
-    "hover:bg-lamp-hi hover:shadow-[0_1px_0_rgb(255_255_255/0.45)_inset,0_14px_36px_-12px_rgb(255_199_44/0.85)]",
+  lamp: "bg-lamp text-ink hover:bg-lamp-hi",
   ink: "bg-ink text-fog hover:bg-ink-2",
   outline: "border border-line-2 bg-card text-ink hover:border-ink",
   "outline-night": "border border-moon/25 text-moon hover:border-moon/60 hover:bg-moon/5",

@@ -39,7 +39,7 @@ export default async function GuardianPage({ searchParams }: PageProps<"/waiver/
                 <p className="kicker text-lamp-deep">
                   {EVENT.name} · {EVENT.date.short}
                 </p>
-                <h1 className="mt-4 text-[clamp(2.25rem,5.5vw,3.25rem)] leading-[0.95] font-extrabold font-stretch-125% tracking-[-0.04em]">
+                <h1 className="mt-4 text-[clamp(2.25rem,5.5vw,3.25rem)] leading-[0.95] font-bold tracking-[-0.04em]">
                   Sign {waiver.firstName}&rsquo;s waiver
                 </h1>
                 <p className="mt-5 text-lg leading-relaxed text-ink-3">
@@ -54,7 +54,7 @@ export default async function GuardianPage({ searchParams }: PageProps<"/waiver/
                 </p>
               </header>
               <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 print:border-0 print:p-0">
-                <h2 className="mb-6 text-[1.375rem] font-bold font-stretch-[112.5%]">{EVENT.name} participant waiver</h2>
+                <h2 className="mb-6 text-[1.375rem] font-bold">{EVENT.name} participant waiver</h2>
                 <WaiverRecord waiver={waiver} />
               </div>
               <div className="mt-6 print:hidden">
@@ -63,7 +63,7 @@ export default async function GuardianPage({ searchParams }: PageProps<"/waiver/
             </>
           ) : (
             <div className="rounded-2xl border border-line bg-card p-8 text-center sm:p-12">
-              <h1 className="text-[1.75rem] leading-tight font-extrabold font-stretch-125% tracking-[-0.03em]">This link no longer works</h1>
+              <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.03em]">This link no longer works</h1>
               <p className="mx-auto mt-4 max-w-md text-[1.0625rem] leading-relaxed text-ink-3">
                 It may already be signed, a newer link was sent, or it is more than {GUARDIAN_LINK_DAYS} days old. Check for a
                 later email, or write to{" "}

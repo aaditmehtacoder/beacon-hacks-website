@@ -68,7 +68,7 @@ export function GuardianSign({
       <div className="night relative overflow-hidden rounded-2xl p-7 sm:p-9">
         <span aria-hidden="true" className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-lamp/25 blur-3xl" />
         <p className="kicker relative text-lamp">Signed</p>
-        <h2 className="relative mt-3 text-[clamp(1.875rem,4.5vw,2.75rem)] leading-none font-extrabold font-stretch-125% tracking-[-0.04em]">
+        <h2 className="relative mt-3 text-[clamp(1.875rem,4.5vw,2.75rem)] leading-none font-bold tracking-[-0.04em]">
           Thank you. That&rsquo;s everything.
         </h2>
         <p className="relative mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-moon-2">
@@ -80,7 +80,7 @@ export function GuardianSign({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 rounded-2xl border border-line bg-card p-6 sm:p-8">
-      <h2 className="text-[1.375rem] leading-tight font-bold font-stretch-[112.5%] tracking-[-0.015em]">Parent or guardian consent</h2>
+      <h2 className="text-[1.375rem] leading-tight font-bold tracking-[-0.015em]">Parent or guardian consent</h2>
       <div className="flex flex-col gap-2 rounded-xl bg-fog-2/60 p-5 text-[0.9375rem] leading-relaxed text-ink-2">
         {guardianConsent(childFullName).map((p) => (
           <p key={p.slice(0, 24)}>{p}</p>

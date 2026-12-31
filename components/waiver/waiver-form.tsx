@@ -577,7 +577,7 @@ export function WaiverForm({ initialEmail = "" }: { initialEmail?: string }) {
           return (
             <div key={clause.id} className="rounded-xl border border-line">
               <div className="px-5 pt-4 pb-3">
-                <h3 className="text-[1rem] font-bold font-stretch-[112.5%] tracking-[-0.01em]">{clause.title}</h3>
+                <h3 className="text-[1rem] font-bold tracking-[-0.01em]">{clause.title}</h3>
                 {clause.paragraphs.map((p, i) => (
                   <p key={i} className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">
                     <Linkify text={p} />
@@ -775,7 +775,7 @@ function Card({ n, title, lede, children }: { n: number; title: string; lede?: s
     <section aria-labelledby={`w-card-${n}`} className="rounded-2xl border border-line bg-card p-6 sm:p-8">
       <div className="flex items-baseline gap-3">
         <span className="kicker text-lamp-deep">{String(n).padStart(2, "0")}</span>
-        <h2 id={`w-card-${n}`} className="text-[1.375rem] leading-tight font-bold font-stretch-[112.5%] tracking-[-0.015em]">
+        <h2 id={`w-card-${n}`} className="text-[1.375rem] leading-tight font-bold tracking-[-0.015em]">
           {title}
         </h2>
       </div>
@@ -955,7 +955,7 @@ function Signed({ waiver }: { waiver: Waiver }) {
       <div className="night relative overflow-hidden rounded-2xl p-7 sm:p-9 print:hidden">
         <span aria-hidden="true" className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-lamp/25 blur-3xl" />
         <p className="kicker relative text-lamp">{waitingOn ? "Almost done" : "Waiver submitted"}</p>
-        <h2 className="relative mt-3 text-[clamp(2rem,5vw,3rem)] leading-none font-extrabold font-stretch-125% tracking-[-0.04em]">
+        <h2 className="relative mt-3 text-[clamp(2rem,5vw,3rem)] leading-none font-bold tracking-[-0.04em]">
           {waitingOn === "email"
             ? `Now ${waiver.guardianName.split(" ")[0] || "your parent"} signs.`
             : waitingOn === "paper"
@@ -988,7 +988,7 @@ function Signed({ waiver }: { waiver: Waiver }) {
         </Button>
       </div>
       <div className="rounded-2xl border border-line bg-card p-6 sm:p-8 print:border-0 print:p-0">
-        <h2 className="mb-6 text-[1.375rem] font-bold font-stretch-[112.5%]">{EVENT.name} participant waiver</h2>
+        <h2 className="mb-6 text-[1.375rem] font-bold">{EVENT.name} participant waiver</h2>
         <WaiverRecord waiver={waiver} />
       </div>
     </div>

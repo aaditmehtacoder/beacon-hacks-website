@@ -33,7 +33,7 @@ export default async function EmailDrafts({ searchParams }: PageProps<"/admin/em
           <Link href="/admin" className="link text-[0.9375rem]">
             All waivers
           </Link>
-          <h1 className="mt-6 text-[clamp(2.25rem,4.4vw,3.25rem)] leading-none font-extrabold font-stretch-125% tracking-[-0.035em]">
+          <h1 className="mt-6 text-[clamp(2.25rem,4.4vw,3.25rem)] leading-none font-bold tracking-[-0.035em]">
             Email drafts
           </h1>
           <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-3">
@@ -62,7 +62,7 @@ export default async function EmailDrafts({ searchParams }: PageProps<"/admin/em
               <div className="mt-8 grid gap-8 xl:grid-cols-2">
                 {waiver.minor ? (
                   <section>
-                    <h2 className="text-[1.25rem] font-bold font-stretch-[112.5%]">If the parent signs by link</h2>
+                    <h2 className="text-[1.25rem] font-bold">If the parent signs by link</h2>
                     <p className="mt-1 mb-4 text-[0.9375rem] text-ink-3">
                       To the parent or guardian, when the student picks &ldquo;Email them a link&rdquo;. The real link is one-time.
                     </p>
@@ -70,12 +70,12 @@ export default async function EmailDrafts({ searchParams }: PageProps<"/admin/em
                   </section>
                 ) : null}
                 <section>
-                  <h2 className="text-[1.25rem] font-bold font-stretch-[112.5%]">When every signature is in</h2>
+                  <h2 className="text-[1.25rem] font-bold">When every signature is in</h2>
                   <p className="mt-1 mb-4 text-[0.9375rem] text-ink-3">To the team inbox, with a button to review and approve.</p>
                   <EmailPreview meta={meta(teamReviewEmail(waiver))} src={`/api/admin/waivers/preview?id=${waiver.id}&kind=team`} height={1180} />
                 </section>
                 <section>
-                  <h2 className="text-[1.25rem] font-bold font-stretch-[112.5%]">When you approve</h2>
+                  <h2 className="text-[1.25rem] font-bold">When you approve</h2>
                   <p className="mt-1 mb-4 text-[0.9375rem] text-ink-3">
                     To the participant{waiver.minor ? ", with their parent or guardian copied" : ""}.
                   </p>

@@ -1,149 +1,141 @@
-import type { CSSProperties } from "react";
-import { SCHEDULE, type Phase } from "@/lib/content";
-import { EVENT } from "@/lib/event";
-import { OutArrow } from "./ui/button";
+"use client";
 
-/* Each part of the day gets its own sky: pale morning, warm afternoon,
-   and the night the day ends in. */
-const SKY = [
-  {
-    panel: "bg-morning text-ink",
-    time: "text-lamp-deep",
-    note: "text-ink-3",
-    line: "border-ink/10",
-    glyph: (
-      <svg viewBox="0 0 56 40" fill="none" className="h-10 w-14">
-        <path d="M12 30a10 10 0 0 1 20 0Z" className="fill-lamp" />
-        <path d="M2 30h52M22 14v3M11 18l2 2M33 18l-2 2" className="stroke-ink/60" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    panel: "bg-afternoon text-ink",
-    time: "text-lamp-deep",
-    note: "text-ink-3",
-    line: "border-ink/10",
-    glyph: (
-      <svg viewBox="0 0 56 40" fill="none" className="h-10 w-14">
-        <circle cx="34" cy="14" r="7.5" className="fill-lamp" />
-        <path d="M2 34h52M34 1.5v3M34 23.5v3M21.5 14h3M43.5 14h3M25 5l2 2M43 5l-2 2" className="stroke-ink/60" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    panel: "night text-moon",
-    time: "text-lamp",
-    note: "text-moon-3",
-    line: "border-moon/12",
-    glyph: (
-      <svg viewBox="0 0 56 40" fill="none" className="h-10 w-14">
-        <path d="M38 6a10 10 0 1 0 9 14 8 8 0 0 1-9-14Z" className="fill-lamp" />
-        <circle cx="14" cy="10" r="1.4" className="fill-moon" />
-        <circle cx="22" cy="22" r="1" className="fill-moon/70" />
-        <circle cx="8" cy="24" r="1" className="fill-moon/60" />
-        <path d="M2 34h52" className="stroke-moon/40" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-];
+import { useEffect, useMemo, useRef, useState } from "react";
+import { SCHEDULE } from "@/lib/content";
+import { EVENT } from "@/lib/event";
+import { Slab } from "./beacon/slab";
+import { Stage } from "./beacon/stage";
+import { HOURS } from "./beacon/walls";
+
+const DAY = EVENT.date.label.replace(/, \d{4}$/, "");
+const SLOTS = SCHEDULE.flatMap((phase) => phase.slots);
+const clock = (time: string) => time.split(" ")[0];
+const hours = (time: string) => {
+  const [h, m] = clock(time).split(":").map(Number);
+  return (h % 12) + (time.endsWith("PM") ? 12 : 0) + m / 60;
+};
+const FIRST = hours(SLOTS[0].time);
+const LAST = hours(SLOTS[SLOTS.length - 1].time);
+const build = (narrow: boolean) => HOURS(narrow, SLOTS.map((s) => clock(s.time)));
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
- * The draft schedule, morning to night. The summary keeps the two spans
- * apart: the day runs 8:30 AM to 11 PM, building runs 10 AM to 6:30 PM.
+ * The day, one hour at a time. The time stands where the name stood, and
+ * the lamp crosses behind it from the morning to the night. On a wide
+ * screen the section holds still while the day goes by; on a phone the
+ * hour stays at the top and the list runs under it.
  */
 export function Schedule() {
-  const target = EVENT.date.confirmed ? "" : ", our target date";
+  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState(0);
+  const slot = SLOTS[now];
+  const at = useMemo(() => ({ index: now, hour: (hours(SLOTS[now].time) - FIRST) / (LAST - FIRST) }), [now]);
 
-  return (
-    <section id="schedule" aria-labelledby="schedule-title" className="border-t border-line bg-fog">
-      <div className="wrap py-24 sm:py-32">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-16">
-          <div className="lg:col-span-7">
-            <h2 id="schedule-title" className="heading">
-              The day
-            </h2>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-3">
-              A draft for {EVENT.date.label}
-              {target}. Times may shift.
-            </p>
-          </div>
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        const box = root.current!.getBoundingClientRect();
+        const through = clamp(-box.top / Math.max(box.height - vh, 1));
+        setNow(Math.min(SLOTS.length - 1, Math.floor(through * SLOTS.length)));
+        return;
+      }
+      /* The line that picks the hour slides down as the list runs out, so
+         the last few get their turn. */
+      const box = list.current!.getBoundingClientRect();
+      const edge = stage.current!.getBoundingClientRect().bottom;
+      const through = clamp((edge - box.top) / Math.max(box.height - (vh - edge), 1));
+      const mark = edge + 24 + through * (vh - edge - 48);
+      const rows = [...list.current!.children].map((row) => row.getBoundingClientRect().top);
+      setNow(Math.max(0, rows.findLastIndex((top) => top <= mark)));
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    queue();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
 
-          <dl className="grid grid-cols-[auto_1fr] items-start gap-x-6 gap-y-3.5 text-[0.9375rem] lg:col-span-5 lg:pb-1.5">
-            <dt className="text-ink-3">Doors</dt>
-            <dd className="font-semibold">8:30 AM</dd>
-            <dt className="text-ink-3">Hacking</dt>
-            <dd className="font-semibold">
-              {EVENT.hours.hacking}, {EVENT.hours.hackingHours} hours
-            </dd>
-            <dt className="text-ink-3">Home by</dt>
-            <dd className="font-semibold">11 PM, no overnight</dd>
-            <dt className="text-ink-3">Where</dt>
-            <dd>
-              {EVENT.venue.map && EVENT.venue.address ? (
-                <a
-                  href={EVENT.venue.map}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 font-semibold underline decoration-lamp decoration-2 underline-offset-[0.22em] hover:decoration-[0.3em]"
-                >
-                  {EVENT.venue.place}, {EVENT.venue.address.split(",")[0]}
-                  <OutArrow />
-                  <span className="sr-only">(map, opens in a new tab)</span>
-                </a>
-              ) : (
-                <>
-                  <span className="font-semibold">{EVENT.venue.label}</span>
-                  <span className="block text-ink-3">{EVENT.venue.note}</span>
-                </>
-              )}
-            </dd>
-          </dl>
-        </div>
+  const go = (i: number) => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      const box = root.current!.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + box.top + ((i + 0.5) / SLOTS.length) * (box.height - window.innerHeight) });
+    } else {
+      const row = list.current!.children[i].getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + row.top - stage.current!.offsetHeight - 24 });
+    }
+  };
 
-        <div className="mt-14 grid gap-4 sm:mt-16 lg:grid-cols-3">
-          {SCHEDULE.map((phase, i) => (
-            <PhasePanel key={phase.label} phase={phase} sky={SKY[i]} index={i} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* Panels side by side arrive one after another: each starts its rise a
-   little later in the scroll. */
-const STAGGER = ["0%", "6%", "12%"];
-
-function PhasePanel({ phase, sky, index }: { phase: Phase; sky: (typeof SKY)[number]; index: number }) {
   return (
     <section
-      aria-labelledby={`phase-${phase.label}`}
-      className={`reveal flex flex-col rounded-[1.75rem] p-7 sm:p-8 ${sky.panel}`}
-      style={{ "--reveal-from": STAGGER[index], "--reveal-to": `${26 + index * 6}%` } as CSSProperties}
+      id="schedule"
+      ref={root}
+      aria-labelledby="schedule-title"
+      className="relative scroll-mt-[calc(-1*(var(--header-h)+1.5rem))] bg-black text-white lg:h-[380svh] [&_:focus-visible]:outline-lamp"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h3 id={`phase-${phase.label}`} className="text-[1.625rem] leading-none font-bold font-stretch-125% tracking-[-0.03em]">
-            {phase.label}
-          </h3>
-          <p className={`mt-2 text-[0.875rem] font-medium ${sky.note}`}>{phase.window}</p>
+      <div className="lg:sticky lg:top-0 lg:h-svh lg:min-h-[40rem] lg:overflow-hidden">
+        <div ref={stage} className="sticky top-0 z-10 h-[52svh] min-h-80 lg:absolute lg:inset-0 lg:h-auto">
+          <Stage build={build} narrow="(max-width: 1023px)" at={at}>
+            <div className="absolute inset-x-[16%] top-1/4 text-lamp">
+              <Slab rows={[clock(slot.time)]} width={389} letter={150} />
+            </div>
+          </Stage>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-linear-to-b from-black/80 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-black to-transparent lg:h-[46%] lg:via-black/80" />
+          <div className="wrap absolute inset-x-0 top-(--header-h) flex flex-wrap justify-between gap-x-10 pt-2 text-lg font-medium lg:pt-4 lg:text-xl">
+            <h2 id="schedule-title" className="font-medium tracking-normal">
+              {DAY}
+            </h2>
+            {EVENT.venue.map ? (
+              <a href={EVENT.venue.map} target="_blank" rel="noopener noreferrer" className="underline decoration-1 underline-offset-4 hover:text-lamp">
+                {EVENT.venue.place}
+                <span className="max-sm:sr-only">, {EVENT.venue.address?.split(",")[0]}</span>
+                <span className="sr-only"> (map, opens in a new tab)</span>
+              </a>
+            ) : (
+              <p>{EVENT.venue.label}</p>
+            )}
+          </div>
         </div>
-        <span aria-hidden="true" className="sun-up -mt-1">
-          {sky.glyph}
-        </span>
-      </div>
 
-      <ol className="mt-7">
-        {phase.slots.map((slot) => (
-          <li key={`${slot.time}-${slot.title}`} className={`reveal border-t py-4 last:pb-0 ${sky.line}`}>
-            <p className={`text-[0.8125rem] font-semibold font-stretch-[112.5%] tracking-[0.04em] tabular-nums uppercase ${sky.time}`}>
-              {slot.time}
-            </p>
-            <p className="mt-1 text-[1.0625rem] leading-snug font-semibold">{slot.title}</p>
-            <p className={`mt-1 text-[0.9375rem] leading-relaxed ${sky.note}`}>{slot.note}</p>
-          </li>
-        ))}
-      </ol>
+        <div className="wrap relative z-0 pb-16 lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:pb-9">
+          <div aria-hidden="true" className="mb-9 hidden grid-cols-9 items-end gap-x-3 lg:grid">
+            <p className="col-span-6 text-[clamp(2.5rem,4.4vw,4.25rem)] leading-[0.95] font-semibold tracking-[-0.02em]">{slot.title}</p>
+            <p className="col-span-3 text-xl leading-snug font-medium">{slot.note}</p>
+          </div>
+          <ol ref={list} className="lg:grid lg:grid-cols-9 lg:gap-x-3">
+            {SLOTS.map((s, i) => (
+              <li key={s.time}>
+                <button
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-current={i === now ? "true" : undefined}
+                  className={`flex w-full cursor-pointer flex-col items-start border-t-2 py-5 text-left transition-colors duration-200 lg:h-full lg:pt-3 lg:pb-0 ${
+                    i === now ? "border-lamp text-lamp" : "border-white/30 text-white/75 hover:border-white hover:text-white"
+                  }`}
+                >
+                  <span className="block text-[2rem] leading-none font-semibold tracking-[-0.02em] tabular-nums lg:text-lg lg:leading-tight lg:tracking-normal">
+                    {s.time}
+                  </span>
+                  <span className="mt-1.5 block text-2xl leading-tight font-semibold lg:mt-0.5 lg:text-lg lg:font-medium">{s.title}</span>
+                  <span className={`mt-1.5 block text-lg leading-snug lg:sr-only ${i === now ? "text-white" : ""}`}>{s.note}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 text-lg text-white/75">This is a draft, so times may move a little.</p>
+        </div>
+      </div>
     </section>
   );
 }
